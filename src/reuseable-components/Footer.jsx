@@ -103,7 +103,7 @@ const Footer = () => {
             {mailAndPhone?.email}
           </a>
 
-          {isLoggedIn ? (
+          {/* {isLoggedIn ? (
             <>
               <a href={`tel:${mailAndPhone?.before_phone_no || ""}`}>
                 {mailAndPhone?.before_phone_no}
@@ -117,7 +117,10 @@ const Footer = () => {
             <a href={`tel:${mailAndPhone?.before_phone_no || ""}`}>
               {mailAndPhone?.before_phone_no}
             </a>
-          )}
+          )} */}
+          <a href={`tel:${mailAndPhone?.before_phone_no || ""}`}>
+            {mailAndPhone?.before_phone_no}
+          </a>
 
           <a
             href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(

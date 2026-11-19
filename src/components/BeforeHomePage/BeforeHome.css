@@ -787,7 +787,7 @@
   width: auto;
   height: auto;
   max-width: 100%;
-  max-height: 65px;
+  max-height: 85px;
   object-fit: contain;
   transition: all 0.3s ease;
 }
@@ -914,7 +914,7 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 35px;
-  align-items: stretch;
+  align-items: start;
 }
 
 .mp-card {
@@ -1027,8 +1027,7 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
-  margin-bottom: 35px;
-  flex: 1;
+  margin-bottom: 5px;
 }
 
 .mp-feature-list li {
@@ -1206,6 +1205,38 @@
 .mp-strip-item {
   transition: all 0.3s ease;
 }
+
+/* .mp-feature-list li:nth-child(n + 6) {
+  display: none;
+}
+
+.mp-feature-list.mp-show-all li {
+  display: flex;
+}
+
+.mp-view-benefits {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: #e0ad3e;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 15px 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.mp-view-benefits svg {
+  font-size: 11px;
+  transition: transform 0.3s ease;
+}
+
+.mp-view-benefits .mp-rotate-arrow {
+  transform: rotate(180deg);
+} */
 
 @media (max-width: 1200px) {
   .mp-pricing-wrapper {
@@ -1590,5 +1621,280 @@
 
   .eliteTestimonials__review {
     min-height: auto;
+  }
+}
+
+/* tutorial videos section */
+
+.travel-tutorial-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 25px;
+  margin-top: 40px;
+}
+
+.travel-tutorial-card {
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+}
+
+.travel-tutorial-image {
+  height: 230px;
+  position: relative;
+  overflow: hidden;
+}
+
+.travel-tutorial-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.4s ease;
+}
+
+.travel-tutorial-card:hover .travel-tutorial-image img {
+  transform: scale(1.08);
+}
+
+.travel-tutorial-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: 0.3s ease;
+}
+
+.travel-tutorial-card:hover .travel-tutorial-overlay {
+  opacity: 1;
+}
+
+.travel-tutorial-overlay button {
+  background: #16263f;
+  color: #ffffff;
+  border: none;
+  border-radius: 30px;
+  padding: 12px 22px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.travel-tutorial-overlay button span {
+  font-size: 17px;
+}
+
+.travel-tutorial-card h3 {
+  font-size: 19px;
+  font-weight: 600;
+  color: #26384c;
+  padding: 18px 20px;
+  margin: 0;
+}
+
+.travel-video-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.85);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.travel-video-content {
+  width: 850px;
+  max-width: 100%;
+  position: relative;
+  background: #000;
+  border-radius: 12px;
+  overflow: visible;
+}
+
+.travel-video-content video {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  display: block;
+  border: none;
+  border-radius: 12px;
+}
+
+.travel-video-close {
+  position: absolute;
+  right: -15px;
+  top: -18px;
+  width: 38px;
+  height: 38px;
+  border: none;
+  border-radius: 50%;
+  background: #fff;
+  color: #222;
+  font-size: 28px;
+  cursor: pointer;
+  z-index: 2;
+}
+
+@media (max-width: 768px) {
+  .travel-tutorial-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+  }
+
+  .travel-tutorial-image {
+    height: 180px;
+  }
+}
+
+@media (max-width: 480px) {
+  .travel-tutorial-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .travel-tutorial-image {
+    height: 220px;
+  }
+
+  .travel-tutorial-overlay {
+    opacity: 1;
+    background: rgba(0, 0, 0, 0.2);
+  }
+}
+
+.travel-tutorial-swiper {
+  padding: 10px 5px 45px;
+}
+
+.travel-tutorial-swiper .swiper-slide {
+  height: auto;
+}
+
+.travel-tutorial-card {
+  height: 100%;
+}
+
+.travel-tutorial-image {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.travel-tutorial-image img {
+  width: 100%;
+  height: 240px;
+  object-fit: cover;
+  display: block;
+}
+
+.travel-tutorial-swiper .swiper-button-next,
+.travel-tutorial-swiper .swiper-button-prev {
+  color: #0868e8;
+}
+
+.travel-tutorial-swiper .swiper-button-next:after,
+.travel-tutorial-swiper .swiper-button-prev:after {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.travel-tutorial-swiper .swiper-pagination-bullet-active {
+  background: #0868e8;
+}
+
+.travel-tutorial-card h3 {
+  margin-top: 15px;
+  text-align: center;
+}
+
+@media (max-width: 576px) {
+  .travel-tutorial-image img {
+    height: 220px;
+  }
+}
+.travel-tutorial-slider {
+  position: relative;
+}
+
+.travel-swiper-prev,
+.travel-swiper-next {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 10;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  background: #1b3b5a;
+  color: #fff;
+  font-size: 20px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.travel-swiper-prev {
+  left: -45px;
+}
+
+.travel-swiper-next {
+  right: -45px;
+}
+
+.travel-swiper-prev:hover,
+.travel-swiper-next:hover {
+  background: #d5a84b;
+}
+
+.travel-swiper-prev.swiper-button-disabled,
+.travel-swiper-next.swiper-button-disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Desktop arrows */
+.travel-swiper-prev,
+.travel-swiper-next {
+  display: flex;
+}
+
+/* Pagination dots */
+.travel-tutorial-swiper {
+  padding-bottom: 35px !important;
+}
+
+.travel-tutorial-swiper .swiper-pagination {
+  bottom: 0 !important;
+}
+
+.travel-tutorial-swiper .swiper-pagination-bullet {
+  width: 9px;
+  height: 9px;
+  background: #1b3b5a;
+  opacity: 0.4;
+}
+
+.travel-tutorial-swiper .swiper-pagination-bullet-active {
+  background: #d5a84b;
+  opacity: 1;
+}
+
+/* Mobile */
+@media (max-width: 767px) {
+  .travel-swiper-prev,
+  .travel-swiper-next {
+    display: none !important;
+  }
+
+  .travel-tutorial-swiper {
+    padding-bottom: 35px !important;
   }
 }

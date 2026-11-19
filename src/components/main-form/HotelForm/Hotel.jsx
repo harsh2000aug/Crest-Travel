@@ -44,9 +44,14 @@ const loadStateData = () => {
       .then((states) => {
         if (!Array.isArray(states)) throw new Error("Invalid state data");
         return {
-          getStatesOfCountry: (code) => code ? states
-            .filter((state) => state.countryCode === code)
-            .sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0) : [],
+          getStatesOfCountry: (code) =>
+            code
+              ? states
+                  .filter((state) => state.countryCode === code)
+                  .sort((a, b) =>
+                    a.name < b.name ? -1 : a.name > b.name ? 1 : 0,
+                  )
+              : [],
         };
       })
       .catch((error) => {
@@ -155,6 +160,7 @@ const Hotel = () => {
   const [creditInput, setCreditInput] = useState("");
   const [appliedCredit, setAppliedCredit] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [confirmedBookingId, setConfirmedBookingId] = useState("");
   const [leadGuest, setLeadGuest] = useState({
     title: "Mr",
     firstName: "",
@@ -214,12 +220,16 @@ const Hotel = () => {
     if (!selectedCountry || stateLibrary) return;
     let cancelled = false;
     setStateLoadError(false);
-    loadStateData().then((library) => {
-      if (!cancelled) setStateLibrary(() => library);
-    }).catch(() => {
-      if (!cancelled) setStateLoadError(true);
-    });
-    return () => { cancelled = true; };
+    loadStateData()
+      .then((library) => {
+        if (!cancelled) setStateLibrary(() => library);
+      })
+      .catch(() => {
+        if (!cancelled) setStateLoadError(true);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [selectedCountry, stateLibrary, stateLoadAttempt]);
 
   const encodeBase64 = (value) => {
@@ -577,9 +587,9 @@ const Hotel = () => {
       // Normal payment - no 3DS required
       const bookingResponse = await handleBookingHotel(itemId, data);
 
-      if (bookingResponse?.success === false) {
-        console.error("BOOKING FAILED:", bookingResponse);
+      console.log("HOTEL BOOKING RESPONSE:", bookingResponse);
 
+      if (bookingResponse?.success === false) {
         setHotelLoader(false);
 
         setBookingErrorMessage(
@@ -591,6 +601,24 @@ const Hotel = () => {
         return;
       }
 
+      // Get booking ID from response
+      const bookingId =
+        bookingResponse?.bookingId || bookingResponse?.data?.bookingId;
+
+      if (!bookingId) {
+        setHotelLoader(false);
+
+        setBookingErrorMessage(
+          "Booking confirmed but booking ID was not received.",
+        );
+
+        setShowBookingErrorPopup(true);
+
+        return;
+      }
+
+      setConfirmedBookingId(bookingId);
+
       setHotelLoader(false);
 
       setBookingCompleted(true);
@@ -598,6 +626,7 @@ const Hotel = () => {
       localStorage.removeItem("hotelPaymentItemId");
       localStorage.removeItem("hotelPaymentFormData");
       localStorage.removeItem("hotelPaymentLeadGuest");
+      localStorage.removeItem("hotelPaymentBookingInfo");
     } catch (error) {
       console.error("PAYNOW / BOOKING ERROR:", error);
 
@@ -612,6 +641,18 @@ const Hotel = () => {
       setShowBookingErrorPopup(true);
     }
   };
+
+  useEffect(() => {
+    if (!bookingCompleted || !confirmedBookingId) return;
+
+    const timer = setTimeout(() => {
+      navigate(
+        `/hotel-booking-details?bookingId=${encodeURIComponent(confirmedBookingId)}`,
+      );
+    }, 5000);
+
+    return () => clearTimeout(timer);
+  }, [bookingCompleted, confirmedBookingId, navigate]);
 
   useEffect(() => {
     if (!allGuestsInfoRequired) {
@@ -1588,7 +1629,9 @@ const Hotel = () => {
 
                       <select
                         className="booking-input"
-                        onFocus={() => { void loadStateData().catch(() => {}); }}
+                        onFocus={() => {
+                          void loadStateData().catch(() => {});
+                        }}
                         {...register("country", {
                           required: "Country is required",
                         })}
@@ -1623,22 +1666,34 @@ const Hotel = () => {
                         })}
                         disabled={!selectedCountry || !stateLibrary}
                       >
-                        <option value="">{selectedCountry && !stateLibrary && !stateLoadError ? "Loading states..." : "Select State"}</option>
+                        <option value="">
+                          {selectedCountry && !stateLibrary && !stateLoadError
+                            ? "Loading states..."
+                            : "Select State"}
+                        </option>
 
                         {selectedCountry &&
-                          (stateLibrary?.getStatesOfCountry(selectedCountry) || []).map(
-                            (state) => (
-                              <option key={state.isoCode} value={state.name}>
-                                {state.name}
-                              </option>
-                            ),
-                          )}
+                          (
+                            stateLibrary?.getStatesOfCountry(selectedCountry) ||
+                            []
+                          ).map((state) => (
+                            <option key={state.isoCode} value={state.name}>
+                              {state.name}
+                            </option>
+                          ))}
                       </select>
 
                       {stateLoadError && selectedCountry && (
                         <p role="alert" className="booking-error">
                           Unable to load states.{" "}
-                          <button type="button" onClick={() => setStateLoadAttempt((attempt) => attempt + 1)}>Retry</button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setStateLoadAttempt((attempt) => attempt + 1)
+                            }
+                          >
+                            Retry
+                          </button>
                         </p>
                       )}
                       {errors.state && (
@@ -2180,7 +2235,7 @@ const Hotel = () => {
 
             <div className="booking-error-info-icon">i</div>
 
-            <h2>Cancellation Failed</h2>
+            <h2>Booking Failed</h2>
 
             <p>
               You can try again or connect with us on

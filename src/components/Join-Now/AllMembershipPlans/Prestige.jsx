@@ -49,10 +49,6 @@ import prestigeimg3 from "../../../assets/images/prestige_img3.png";
 
 /* ---------- DATA ---------- */
 
-const MEMBERSHIP_ID = 21;
-const MEMBERSHIP_NAME = "Prestige";
-const MEMBERSHIP_PRICE = 79.99;
-
 const WHY_CARDS = [
   {
     icon: <RiUserFollowLine />,
@@ -287,12 +283,12 @@ const Prestige = () => {
   const navigate = useNavigate();
   const [activeFaq, setActiveFaq] = useState(null);
 
-  const handleMembershipSelect = () => {
+  const handleMembershipSelect = (membershipId, membershipName, price) => {
     navigate("/checkout", {
       state: {
-        membershipId: MEMBERSHIP_ID,
-        membershipName: MEMBERSHIP_NAME,
-        price: MEMBERSHIP_PRICE,
+        membershipId,
+        membershipName,
+        price,
       },
     });
   };
@@ -338,7 +334,7 @@ const Prestige = () => {
               <div className="pt-hero-actions">
                 <button
                   className="pt-btn pt-btn-black"
-                  onClick={handleMembershipSelect}
+                  onClick={() => handleMembershipSelect(169, "Prestige", 79.99)}
                 >
                   JOIN NOW - JUST $79.99/MONTH <FaArrowRight />
                 </button>
@@ -708,7 +704,7 @@ const Prestige = () => {
 
               <button
                 className="pt-btn pt-btn-gold"
-                onClick={handleMembershipSelect}
+                onClick={() => handleMembershipSelect(169, "Prestige", 79.99)}
               >
                 JOIN PRESTIGE PLAN TODAY <FaArrowRight />
               </button>

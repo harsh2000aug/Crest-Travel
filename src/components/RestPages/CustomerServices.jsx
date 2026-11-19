@@ -4,7 +4,6 @@ import HeaderInner from "../../reuseable-components/HeaderInner";
 import Footer from "../../reuseable-components/Footer";
 import { FaEnvelope, FaPhoneAlt, FaComments } from "react-icons/fa";
 const CustomerServices = () => {
-
   return (
     <>
       <Helmet>
@@ -50,7 +49,7 @@ const CustomerServices = () => {
               </div>
             </div>
 
-            <div className="contact-card">
+            {/* <div className="contact-card">
               <div className="contact-icon">
                 <FaComments />
               </div>
@@ -60,7 +59,7 @@ const CustomerServices = () => {
                 <span>Chat with our travel experts</span>
                 <p>Instant support from our team.</p>
               </div>
-            </div>
+            </div> */}
           </div>
         </div>
       </section>

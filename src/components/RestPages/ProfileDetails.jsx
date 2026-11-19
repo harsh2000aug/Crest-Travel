@@ -36,8 +36,22 @@ const ProfileDetails = () => {
 
   const [showUpgradePopup, setShowUpgradePopup] = useState(false);
   const [showCancelPopup, setShowCancelPopup] = useState(false);
+  const [showConfirmCancelPopup, setShowConfirmCancelPopup] = useState(false);
   const [showEditProfilePopup, setShowEditProfilePopup] = useState(false);
+  const [arbDetails, setArbDetails] = useState(() => {
+    try {
+      const member = JSON.parse(localStorage.getItem("personDetails") || "{}");
+      const cached = JSON.parse(
+        localStorage.getItem(`arbDetails_${member?.id}`) || "null",
+      );
 
+      return cached?.alpha_member_id === String(member?.id) ? cached : null;
+    } catch {
+      return null;
+    }
+  });
+
+  const [arbLoading, setArbLoading] = useState(() => !arbDetails);
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [loading, setLoading] = useState(false);
@@ -242,6 +256,123 @@ const ProfileDetails = () => {
     }
   };
 
+  const handleConfirmCancelMembership = async () => {
+    setLoading(true);
+
+    try {
+      const response = await fetch(
+        "https://backendcms.cresttravelclub.com/?rest_route=%2Fcrest%2Fv1%2Fcancel-arb-by-member",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            alpha_member_id: String(personDetails?.id),
+          }),
+        },
+      );
+
+      const result = await response.json();
+
+      if (response.ok && result?.success !== false) {
+        toast.success(result?.message || "Membership cancelled successfully");
+
+        setShowConfirmCancelPopup(false);
+
+        const memberId = String(personDetails?.id);
+
+        const updatedArbDetails = {
+          ...arbDetails,
+          ...result,
+          alpha_member_id: memberId,
+          already_cancelled: true,
+        };
+
+        setArbDetails(updatedArbDetails);
+
+        localStorage.setItem(
+          `arbDetails_${memberId}`,
+          JSON.stringify(updatedArbDetails),
+        );
+      } else {
+        toast.error(result?.message || "Unable to cancel membership");
+      }
+    } catch (error) {
+      console.error("Cancel membership error:", error);
+      toast.error("Something went wrong. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const hasArbDetails =
+    Boolean(personDetails?.id) &&
+    arbDetails?.alpha_member_id === String(personDetails?.id);
+
+  const isMembershipCancelled =
+    hasArbDetails && arbDetails?.already_cancelled === true;
+
+  const nextPaymentDate = hasArbDetails ? arbDetails?.next_payment_date : "";
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const getArbByMember = async () => {
+      if (!personDetails?.id) return;
+
+      const memberId = String(personDetails.id);
+      const storageKey = `arbDetails_${memberId}`;
+
+      try {
+        const cachedData = JSON.parse(
+          localStorage.getItem(storageKey) || "null",
+        );
+
+        if (cachedData?.alpha_member_id === memberId) {
+          setArbDetails(cachedData);
+          setArbLoading(false);
+        } else {
+          setArbDetails(null);
+          setArbLoading(true);
+        }
+
+        const response = await fetch(
+          `https://backendcms.cresttravelclub.com/?rest_route=%2Fcrest%2Fv1%2Fget-arb-by-member&alpha_member_id=${memberId}`,
+        );
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch ARB member details");
+        }
+
+        const data = await response.json();
+
+        if (data?.success && isMounted) {
+          const updatedData = {
+            ...data,
+            alpha_member_id: memberId,
+          };
+
+          setArbDetails(updatedData);
+
+          localStorage.setItem(storageKey, JSON.stringify(updatedData));
+        }
+      } catch (error) {
+        console.error("Error fetching ARB member details:", error);
+      } finally {
+        if (isMounted) {
+          setArbLoading(false);
+        }
+      }
+    };
+
+    getArbByMember();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [personDetails?.id]);
+
   return (
     <>
       {loading && (
@@ -279,7 +410,21 @@ const ProfileDetails = () => {
                     Hi, {personDetails?.firstname} {personDetails?.lastname}
                   </h4>
 
-                  <p>{personDetails?.status || "Active"} Member</p>
+                  <p>
+                    {!hasArbDetails
+                      ? "Checking membership..."
+                      : isMembershipCancelled && nextPaymentDate
+                        ? `Membership valid until ${new Date(
+                            nextPaymentDate.split("T")[0] + "T00:00:00",
+                          ).toLocaleDateString("en-GB", {
+                            day: "numeric",
+                            month: "long",
+                            year: "numeric",
+                          })}`
+                        : isMembershipCancelled
+                          ? "Membership Cancelled"
+                          : `${personDetails?.status || "Active"} Member`}
+                  </p>
                 </div>
               </div>
             </div>
@@ -292,15 +437,18 @@ const ProfileDetails = () => {
               </div>
 
               <div className="cancel_member">
-                {profileData?.membershipType &&
-                  profileData?.membershipType !== "Free" &&
-                  profileData?.membershipType !== "None" && (
-                    <div className="cancel_member">
-                      <button onClick={() => setShowCancelPopup(true)}>
-                        Cancel Membership
-                      </button>
-                    </div>
-                  )}
+                <button
+                  onClick={() => setShowCancelPopup(true)}
+                  disabled={
+                    !hasArbDetails || arbLoading || isMembershipCancelled
+                  }
+                >
+                  {isMembershipCancelled
+                    ? "Membership Cancelled"
+                    : !hasArbDetails || arbLoading
+                      ? "Checking..."
+                      : "Cancel Membership"}
+                </button>
               </div>
             </div>
           </div>
@@ -524,7 +672,7 @@ const ProfileDetails = () => {
                 Are you sure you want to cancel your membership?
               </p>
 
-              <div className="cancelMembershipNote">
+              {/* <div className="cancelMembershipNote">
                 <strong>Important:</strong>
 
                 <p>
@@ -536,7 +684,7 @@ const ProfileDetails = () => {
                   for a refund. Once your membership is cancelled, some benefits
                   may be lost immediately.
                 </p>
-              </div>
+              </div> */}
 
               <div className="cancelMembershipActions">
                 <button
@@ -548,9 +696,46 @@ const ProfileDetails = () => {
 
                 <button
                   className="cancelMembershipDelete"
-                  onClick={handleCancelMembership}
+                  onClick={() => {
+                    setShowConfirmCancelPopup(true);
+                    setShowCancelPopup(false);
+                  }}
                 >
                   Yes, Cancel Membership
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showConfirmCancelPopup && (
+        <div className="cancelMembershipOverlay">
+          <div className="cancelMembershipModal">
+            <button
+              className="cancelMembershipClose"
+              onClick={() => setShowConfirmCancelPopup(false)}
+            >
+              ✕
+            </button>
+
+            <div className="cancelMembershipContent">
+              <h2>Cancel Membership</h2>
+
+              <p className="cancelMembershipMessage">
+                Your recurring payments have been successfully disabled. No
+                further automatic charges will be made to your payment method.
+                You will not be charged again unless you manually initiate a new
+                payment or subscription.
+              </p>
+
+              <div className="cancelMembershipActions">
+                <button
+                  className="cancelMembershipBack"
+                  onClick={handleConfirmCancelMembership}
+                  disabled={loading}
+                >
+                  {loading ? "Please wait..." : "Okay"}
                 </button>
               </div>
             </div>

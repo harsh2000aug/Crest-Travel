@@ -46,14 +46,18 @@ import {
 
 /* ---------- DATA ---------- */
 
-const MEMBERSHIP_ID = 13;
-const MEMBERSHIP_NAME = "Signature";
-const MEMBERSHIP_PRICE = 39.99;
-
 const HERO_FEATURES = [
-  { icon: <FaPlaneDeparture />, title: "Unlisted Fares", text: "Private inventory access" },
+  {
+    icon: <FaPlaneDeparture />,
+    title: "Unlisted Fares",
+    text: "Private inventory access",
+  },
   { icon: <FaBrain />, title: "Reconfirm.AI", text: "Automated stay audits" },
-  { icon: <FaPiggyBank />, title: "40–50% Savings", text: "Below retail rates" },
+  {
+    icon: <FaPiggyBank />,
+    title: "40–50% Savings",
+    text: "Below retail rates",
+  },
   { icon: <FaCoins />, title: "40–Room Coins", text: "Instant welcome bundle" },
 ];
 
@@ -255,12 +259,12 @@ const FAQS = [
 const Signature = () => {
   const navigate = useNavigate();
 
-  const handleMembershipSelect = () => {
+  const handleMembershipSelect = (membershipId, membershipName, price) => {
     navigate("/checkout", {
       state: {
-        membershipId: MEMBERSHIP_ID,
-        membershipName: MEMBERSHIP_NAME,
-        price: MEMBERSHIP_PRICE,
+        membershipId,
+        membershipName,
+        price,
       },
     });
   };
@@ -315,7 +319,7 @@ const Signature = () => {
 
               <button
                 className="pt-btn pt-btn-black pt-btn-wide"
-                onClick={handleMembershipSelect}
+                onClick={() => handleMembershipSelect(13, "Signature", 39.99)}
               >
                 <span>
                   CLICK TO JOIN THE SIGNATURE PLAN WITH A MINIMAL SIGN-UP FEE
@@ -403,7 +407,9 @@ const Signature = () => {
           <div className="pt-wrap">
             <div className="pt-head">
               <span className="pt-eyebrow">MEMBERSHIP ADVANTAGES</span>
-              <h2 className="pt-h2 pt-h2-narrow">Why Become A Signature Member?</h2>
+              <h2 className="pt-h2 pt-h2-narrow">
+                Why Become A Signature Member?
+              </h2>
               <p className="pt-lead">
                 Reasons to join Crest Travel Club with Signature membership:
               </p>
@@ -474,11 +480,15 @@ const Signature = () => {
                 <div className="pt-dive-stats">
                   <div>
                     <strong>40-50%</strong>
-                    <span>Average savings across resort and flight bookings</span>
+                    <span>
+                      Average savings across resort and flight bookings
+                    </span>
                   </div>
                   <div>
                     <strong>$200K</strong>
-                    <span>Complimentary automatic flight protection policy</span>
+                    <span>
+                      Complimentary automatic flight protection policy
+                    </span>
                   </div>
                 </div>
               </div>
@@ -658,7 +668,9 @@ const Signature = () => {
                 INSTANT WORLDWIDE ACTIVATION
               </div>
 
-              <h2 className="pt-cta-title">Begin Your Private Journey Today.</h2>
+              <h2 className="pt-cta-title">
+                Begin Your Private Journey Today.
+              </h2>
               <p className="pt-cta-text">
                 Join thousands of members enjoying 40–50% savings, unlisted
                 airfares, 40 Room Coins, and 24/7 dedicated concierge
@@ -675,7 +687,7 @@ const Signature = () => {
                 </div>
                 <button
                   className="pt-btn pt-btn-black pt-btn-cta"
-                  onClick={handleMembershipSelect}
+                  onClick={() => handleMembershipSelect(13, "Signature", 39.99)}
                 >
                   CLICK TO JOIN THE SIGNATURE PLAN WITH A MINIMAL SIGN-UP FEE
                   ($39.99 PER MONTH).

@@ -36,13 +36,13 @@ import {
 /* ---------- DATA ---------- */
 
 // TODO: put the real Elite membership id from your backend here
-const MEMBERSHIP_ID = null;
-const MEMBERSHIP_NAME = "Elite";
-const MEMBERSHIP_PRICE = 59.99;
 
 const HERO_CHIPS = [
   { icon: <FaRegClock />, text: "Nominal Monthly Commitment" },
-  { icon: <MdAirlineSeatReclineExtra />, text: "Unlimited Airport Lounge Included" },
+  {
+    icon: <MdAirlineSeatReclineExtra />,
+    text: "Unlimited Airport Lounge Included",
+  },
   { icon: <RiMoneyDollarCircleLine />, text: "60 Room Coins / Mo" },
 ];
 
@@ -174,12 +174,12 @@ const Elite = () => {
   const [activeFaq, setActiveFaq] = useState(0);
   const isLoggedIn = !!localStorage.getItem("accessToken");
 
-  const handleMembershipSelect = () => {
+  const handleMembershipSelect = (membershipId, membershipName, price) => {
     navigate("/checkout", {
       state: {
-        membershipId: MEMBERSHIP_ID,
-        membershipName: MEMBERSHIP_NAME,
-        price: MEMBERSHIP_PRICE,
+        membershipId,
+        membershipName,
+        price,
       },
     });
   };
@@ -209,7 +209,9 @@ const Elite = () => {
                   <FaRegStar /> TIER FOLIO • SOVEREIGN HORIZON
                 </span>
                 <span className="pt-el-pill-dot" />
-                <span className="pt-el-pill-text">PRESTIGE SUB-TIER PORTFOLIO</span>
+                <span className="pt-el-pill-text">
+                  PRESTIGE SUB-TIER PORTFOLIO
+                </span>
               </div>
 
               <h1 className="pt-hero-title">
@@ -232,9 +234,9 @@ const Elite = () => {
 
               <button
                 className="pt-btn pt-btn-black pt-el-cta"
-                onClick={handleMembershipSelect}
+                onClick={() => handleMembershipSelect(20, "Elite", 59.99)}
               >
-                JOIN THE ELITE MEMBERSHIP PLAN AT JUST $59.99/PER MONTH{" "}
+                JOIN THE ELITE MEMBERSHIP PLAN AT JUST $59.99/PER MONTH
                 <FaArrowRight />
               </button>
 
@@ -492,7 +494,10 @@ const Elite = () => {
               {FAQS.map((f, i) => {
                 const open = activeFaq === i;
                 return (
-                  <div className={`pt-faq-item ${open ? "is-open" : ""}`} key={f.q}>
+                  <div
+                    className={`pt-faq-item ${open ? "is-open" : ""}`}
+                    key={f.q}
+                  >
                     <button
                       type="button"
                       className="pt-faq-head"
@@ -518,17 +523,18 @@ const Elite = () => {
         <section className="pt-section pt-cta-section">
           <div className="pt-wrap">
             <div className="pt-cta">
-              <span className="pt-cta-eyebrow">BEGIN YOUR ELEVATED JOURNEY</span>
+              <span className="pt-cta-eyebrow">
+                BEGIN YOUR ELEVATED JOURNEY
+              </span>
               <h2 className="pt-cta-title">
                 Get the Elite Membership Plan Today!
               </h2>
               <p className="pt-cta-sub">
-                Premium Perks &amp; Concierge Privilege at{" "}
-                <b>$59.99/Month</b>
+                Premium Perks &amp; Concierge Privilege at <b>$59.99/Month</b>
               </p>
               <button
                 className="pt-btn pt-btn-light"
-                onClick={handleMembershipSelect}
+                onClick={() => handleMembershipSelect(20, "Elite", 59.99)}
               >
                 JOIN ELITE PLAN NOW
               </button>

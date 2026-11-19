@@ -65,7 +65,6 @@ const Join = () => {
       left: 0,
       behavior: "smooth",
     });
-
   }, []);
 
   const isLoggedIn = !!localStorage.getItem("accessToken");
@@ -74,7 +73,12 @@ const Join = () => {
     <>
       <Helmet>
         <title>{"Join Crest Travel Club | Membership Plans & Pricing"}</title>
-        <meta name="description" content={"Compare Crest Travel Club membership packages — Signature, Elite, and Prestige. Choose your plan and start saving on hotels, flights, cruises & more."} />
+        <meta
+          name="description"
+          content={
+            "Compare Crest Travel Club membership packages — Signature, Elite, and Prestige. Choose your plan and start saving on hotels, flights, cruises & more."
+          }
+        />
       </Helmet>
       {loading && <Loader />}
       <section className="pricing-section">
@@ -952,7 +956,7 @@ const Join = () => {
                 </ul>
                 <button
                   className="mp-btn"
-                  onClick={() => handleMembershipSelect(21, "Prestige", 79.99)}
+                  onClick={() => handleMembershipSelect(169, "Prestige", 79.99)}
                 >
                   Choose Prestige
                 </button>

@@ -112,8 +112,12 @@ const HeaderInner = () => {
   const showDarkHeader = darkHeaderRoutes.includes(location.pathname);
 
   const handleLogout = () => {
+    const isCancelled = localStorage.getItem("isMembershipCancelled");
     localStorage.clear();
     sessionStorage.clear();
+    if (isCancelled === "true") {
+      localStorage.setItem("isMembershipCancelled", "true");
+    }
     setShowProfile(false);
     window.location.replace("/");
   };
@@ -219,7 +223,13 @@ const HeaderInner = () => {
         <div className="container">
           <div className="flex al-center space-bw">
             <div className="logo" onClick={() => navigate("/home")}>
-              <img src={logo} width="240" height="319" decoding="async" alt="Crest Travel Club" />
+              <img
+                src={logo}
+                width="240"
+                height="319"
+                decoding="async"
+                alt="Crest Travel Club"
+              />
             </div>
 
             <div className="member-login">

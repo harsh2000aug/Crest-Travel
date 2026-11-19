@@ -3,7 +3,7 @@ import queryString from "querystring";
 
 export const hostname = () => {
   // let hostUrl = "http://192.168.1.4:3000";
-  let hostUrl = "https://backend.tripoairllc.com";
+  let hostUrl = "https://backend.cresttravelclub.com";
   return hostUrl;
 };
 
@@ -16,13 +16,16 @@ type PublicBlogPrefetch = {
 
 export const fetchPublicBlogs = async (signal?: AbortSignal) => {
   const ensureActive = () => {
-    if (signal?.aborted) throw new DOMException("Request aborted", "AbortError");
+    if (signal?.aborted)
+      throw new DOMException("Request aborted", "AbortError");
   };
   ensureActive();
   const url = `${hostname()}/blog`;
-  const request = (window as Window & {
-    __crestBlogPrefetch?: PublicBlogPrefetch;
-  }).__crestBlogPrefetch;
+  const request = (
+    window as Window & {
+      __crestBlogPrefetch?: PublicBlogPrefetch;
+    }
+  ).__crestBlogPrefetch;
   const age = request ? Date.now() - request.startedAt : -1;
 
   if (request?.url === url && age >= 0 && age < 30000) {

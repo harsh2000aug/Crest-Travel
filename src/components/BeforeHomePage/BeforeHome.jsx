@@ -64,10 +64,29 @@ import partner49 from "../../assets/images/partner49.png";
 import partner50 from "../../assets/images/partner50.png";
 import partner51 from "../../assets/images/partner51.png";
 import partner52 from "../../assets/images/partner52.png";
+import tutorial1Image from "../../assets/tutorials/tutorial-1.png";
+import tutorial2Image from "../../assets/tutorials/tutorial-2.png";
+import tutorial3Image from "../../assets/tutorials/tutorial-3.png";
+import tutorial4Image from "../../assets/tutorials/tutorial-4.png";
+import tutorial5Image from "../../assets/tutorials/tutorial-5.png";
+import tutorial6Image from "../../assets/tutorials/tutorial-6.png";
+import tutorial7Image from "../../assets/tutorials/tutorial-7.png";
+import tutorial8Image from "../../assets/tutorials/tutorial-8.png";
+import tutorial9Image from "../../assets/tutorials/tutorial-9.png";
+import video1 from "../../assets/tutorials/video1.mp4";
+import video2 from "../../assets/tutorials/video2.mp4";
+import video3 from "../../assets/tutorials/video3.mp4";
+import video4 from "../../assets/tutorials/video4.mp4";
+import video5 from "../../assets/tutorials/video5.mp4";
+import video6 from "../../assets/tutorials/video6.mp4";
+import video7 from "../../assets/tutorials/video7.mp4";
+import video8 from "../../assets/tutorials/video8.mp4";
+import video9 from "../../assets/tutorials/video9.mp4";
 import { Swiper, SwiperSlide } from "swiper/react";
-import { Pagination, Autoplay } from "swiper/modules";
+import { Pagination, Autoplay, Navigation } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/pagination";
+import "swiper/css/navigation";
 import "./BeforeHome.css";
 import { useNavigate } from "react-router-dom";
 import Header from "../../reuseable-components/Header";
@@ -80,6 +99,7 @@ import {
   FaPlane,
   FaLock,
   FaConciergeBell,
+  FaChevronDown,
   FaGlobe,
   FaTrophy,
   FaCheckCircle,
@@ -100,14 +120,17 @@ import { Helmet } from "react-helmet-async";
 const pauseOffscreenAutoplay = (swiper) => {
   if (!("IntersectionObserver" in window) || !swiper.autoplay) return;
   swiper.autoplay.stop();
-  const observer = new IntersectionObserver(([entry]) => {
-    if (swiper.destroyed) return;
-    if (entry.isIntersecting) {
-      if (!swiper.autoplay.running) swiper.autoplay.start();
-    } else if (swiper.autoplay.running) {
-      swiper.autoplay.stop();
-    }
-  }, { rootMargin: "100px" });
+  const observer = new IntersectionObserver(
+    ([entry]) => {
+      if (swiper.destroyed) return;
+      if (entry.isIntersecting) {
+        if (!swiper.autoplay.running) swiper.autoplay.start();
+      } else if (swiper.autoplay.running) {
+        swiper.autoplay.stop();
+      }
+    },
+    { rootMargin: "100px" },
+  );
   observer.observe(swiper.el);
   swiper.once("beforeDestroy", () => observer.disconnect());
 };
@@ -117,6 +140,10 @@ const BeforeHome = ({ personDetails }) => {
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
   const [showLogin, setShowLogin] = useState(false);
+  const [activeVideo, setActiveVideo] = useState(null);
+  const [showAllSignature, setShowAllSignature] = useState(false);
+  const [showAllElite, setShowAllElite] = useState(false);
+  const [showAllPrestige, setShowAllPrestige] = useState(false);
 
   const partnerLogos = [
     partner1,
@@ -217,7 +244,14 @@ const BeforeHome = ({ personDetails }) => {
       <section className="crest-member-section tb-gap">
         <div className="crest-member-container container">
           <div className="crest-member-image">
-            <img loading="lazy" decoding="async" width="1600" height="1280" src={crestLogo} alt="Crest Travel Club" />
+            <img
+              loading="lazy"
+              decoding="async"
+              width="1600"
+              height="1280"
+              src={crestLogo}
+              alt="Crest Travel Club"
+            />
           </div>
 
           <div className="crest-member-content">
@@ -335,7 +369,14 @@ const BeforeHome = ({ personDetails }) => {
         <div className="journeySteps__container container">
           <div className="journeySteps__left">
             <div className="journeySteps__imageLarge">
-              <img loading="lazy" decoding="async" width="1024" height="1536" src={desertImg} alt="Desert" />
+              <img
+                loading="lazy"
+                decoding="async"
+                width="1024"
+                height="1536"
+                src={desertImg}
+                alt="Desert"
+              />
             </div>
             {/* <div className="journeySteps__imageSmall">
               <img loading="lazy" decoding="async" src={resortImg} alt="Resort" />
@@ -483,7 +524,14 @@ const BeforeHome = ({ personDetails }) => {
               {partnerLogos.map((logo, index) => (
                 <SwiperSlide key={index}>
                   <div className="partner-logo-card">
-                    <img loading="lazy" decoding="async" width="400" height="226" src={logo} alt={`Partner ${index + 1}`} />
+                    <img
+                      loading="lazy"
+                      decoding="async"
+                      width="400"
+                      height="226"
+                      src={logo}
+                      alt={`Partner ${index + 1}`}
+                    />
                   </div>
                 </SwiperSlide>
               ))}
@@ -524,6 +572,9 @@ const BeforeHome = ({ personDetails }) => {
 
               <div className="mp-divider"></div>
 
+              {/* <ul
+                className={`mp-feature-list ${showAllSignature ? "mp-show-all" : ""}`}
+              > */}
               <ul className="mp-feature-list">
                 <li>
                   <FaCheck /> Hotels
@@ -638,6 +689,17 @@ const BeforeHome = ({ personDetails }) => {
                 </li>
               </ul>
 
+              {/* <button
+                type="button"
+                className="mp-view-benefits"
+                onClick={() => setShowAllSignature(!showAllSignature)}
+              >
+                {showAllSignature ? "Show Less" : "View All Benefits"}
+                <FaChevronDown
+                  className={showAllSignature ? "mp-rotate-arrow" : ""}
+                />
+              </button> */}
+
               <button
                 className="mp-btn"
                 onClick={() => navigate("/signature-membership")}
@@ -665,6 +727,9 @@ const BeforeHome = ({ personDetails }) => {
 
               <div className="mp-divider"></div>
 
+              {/* <ul
+                className={`mp-feature-list ${showAllElite ? "mp-show-all" : ""}`}
+              > */}
               <ul className="mp-feature-list">
                 <li>
                   <FaCheck /> Hotels
@@ -773,6 +838,17 @@ const BeforeHome = ({ personDetails }) => {
                 </li>
               </ul>
 
+              {/* <button
+                type="button"
+                className="mp-view-benefits"
+                onClick={() => setShowAllElite(!showAllElite)}
+              >
+                {showAllElite ? "Show Less" : "View All Benefits"}
+                <FaChevronDown
+                  className={showAllElite ? "mp-rotate-arrow" : ""}
+                />
+              </button> */}
+
               <button
                 className="mp-btn"
                 onClick={() => navigate("/elite-membership")}
@@ -796,6 +872,9 @@ const BeforeHome = ({ personDetails }) => {
                 </div>
               </div>
               <div className="mp-divider"></div>
+              {/* <ul
+                className={`mp-feature-list ${showAllPrestige ? "mp-show-all" : ""}`}
+              > */}
               <ul className="mp-feature-list">
                 <li>
                   <FaCheck /> Hotels
@@ -899,6 +978,18 @@ const BeforeHome = ({ personDetails }) => {
                   </span>
                 </li>
               </ul>
+
+              {/* <button
+                type="button"
+                className="mp-view-benefits"
+                onClick={() => setShowAllPrestige(!showAllPrestige)}
+              >
+                {showAllPrestige ? "Show Less" : "View All Benefits"}
+                <FaChevronDown
+                  className={showAllPrestige ? "mp-rotate-arrow" : ""}
+                />
+              </button> */}
+
               <button
                 className="mp-btn"
                 onClick={() => navigate("/prestige-membership")}
@@ -908,6 +999,212 @@ const BeforeHome = ({ personDetails }) => {
             </div>
           </div>
         </div>
+      </section>
+
+      <section className="tb-gap">
+        <div className="container">
+          <div>
+            <p className="eliteTestimonials__subtitle">SERVICE OVERVIEW</p>
+            <h2 className="eliteTestimonials__title">
+              Multiple Travel Benefits
+            </h2>
+            <div className="eliteTestimonials__divider">
+              <span></span>
+              <div className="eliteTestimonials__diamond"></div>
+              <span></span>
+            </div>
+          </div>
+
+          <div className="travel-tutorial-slider">
+            <button className="travel-swiper-prev">&#10094;</button>
+            <button className="travel-swiper-next">&#10095;</button>
+            <Swiper
+              modules={[Navigation, Autoplay, Pagination]}
+              navigation={{
+                prevEl: ".travel-swiper-prev",
+                nextEl: ".travel-swiper-next",
+              }}
+              pagination={{
+                clickable: true,
+              }}
+              slidesPerView={3}
+              slidesPerGroup={1}
+              slidesPerGroupAuto={false}
+              spaceBetween={25}
+              autoplay={{
+                delay: 3000,
+                disableOnInteraction: false,
+                pauseOnMouseEnter: true,
+              }}
+              loop={false}
+              breakpoints={{
+                0: {
+                  slidesPerView: 1,
+                  slidesPerGroup: 1,
+                  spaceBetween: 15,
+                },
+                576: {
+                  slidesPerView: 2,
+                  slidesPerGroup: 1,
+                  spaceBetween: 20,
+                },
+                992: {
+                  slidesPerView: 3,
+                  slidesPerGroup: 1,
+                  spaceBetween: 25,
+                },
+              }}
+              className="travel-tutorial-swiper"
+            >
+              <SwiperSlide>
+                <div className="travel-tutorial-card">
+                  <div className="travel-tutorial-image">
+                    <img src={tutorial1Image} alt="Tutorial 1" />
+                    <div className="travel-tutorial-overlay">
+                      <button onClick={() => setActiveVideo(video1)}>
+                        ▶ View Tutorial
+                      </button>
+                    </div>
+                  </div>
+                  <h3>Flight Insurance</h3>
+                </div>
+              </SwiperSlide>
+
+              <SwiperSlide>
+                <div className="travel-tutorial-card">
+                  <div className="travel-tutorial-image">
+                    <img src={tutorial2Image} alt="Tutorial 2" />
+                    <div className="travel-tutorial-overlay">
+                      <button onClick={() => setActiveVideo(video2)}>
+                        ▶ View Tutorial
+                      </button>
+                    </div>
+                  </div>
+                  <h3>Fast Pass</h3>
+                </div>
+              </SwiperSlide>
+
+              <SwiperSlide>
+                <div className="travel-tutorial-card">
+                  <div className="travel-tutorial-image">
+                    <img src={tutorial3Image} alt="Tutorial 3" />
+                    <div className="travel-tutorial-overlay">
+                      <button onClick={() => setActiveVideo(video3)}>
+                        ▶ View Tutorial
+                      </button>
+                    </div>
+                  </div>
+                  <h3>Doc in a suitcase</h3>
+                </div>
+              </SwiperSlide>
+
+              <SwiperSlide>
+                <div className="travel-tutorial-card">
+                  <div className="travel-tutorial-image">
+                    <img src={tutorial4Image} alt="Tutorial 4" />
+                    <div className="travel-tutorial-overlay">
+                      <button onClick={() => setActiveVideo(video4)}>
+                        ▶ View Tutorial
+                      </button>
+                    </div>
+                  </div>
+                  <h3>Daily Discounts</h3>
+                </div>
+              </SwiperSlide>
+
+              <SwiperSlide>
+                <div className="travel-tutorial-card">
+                  <div className="travel-tutorial-image">
+                    <img src={tutorial5Image} alt="Tutorial 5" />
+                    <div className="travel-tutorial-overlay">
+                      <button onClick={() => setActiveVideo(video5)}>
+                        ▶ View Tutorial
+                      </button>
+                    </div>
+                  </div>
+                  <h3>Airport Lounge Access</h3>
+                </div>
+              </SwiperSlide>
+
+              <SwiperSlide>
+                <div className="travel-tutorial-card">
+                  <div className="travel-tutorial-image">
+                    <img src={tutorial6Image} alt="Tutorial 6" />
+                    <div className="travel-tutorial-overlay">
+                      <button onClick={() => setActiveVideo(video6)}>
+                        ▶ View Tutorial
+                      </button>
+                    </div>
+                  </div>
+                  <h3>Travel Marketplace</h3>
+                </div>
+              </SwiperSlide>
+
+              <SwiperSlide>
+                <div className="travel-tutorial-card">
+                  <div className="travel-tutorial-image">
+                    <img src={tutorial7Image} alt="Tutorial 7" />
+                    <div className="travel-tutorial-overlay">
+                      <button onClick={() => setActiveVideo(video7)}>
+                        ▶ View Tutorial
+                      </button>
+                    </div>
+                  </div>
+                  <h3>Private Jet Service</h3>
+                </div>
+              </SwiperSlide>
+
+              <SwiperSlide>
+                <div className="travel-tutorial-card">
+                  <div className="travel-tutorial-image">
+                    <img src={tutorial8Image} alt="Tutorial 8" />
+                    <div className="travel-tutorial-overlay">
+                      <button onClick={() => setActiveVideo(video8)}>
+                        ▶ View Tutorial
+                      </button>
+                    </div>
+                  </div>
+                  <h3>Medi Jet Service</h3>
+                </div>
+              </SwiperSlide>
+
+              <SwiperSlide>
+                <div className="travel-tutorial-card">
+                  <div className="travel-tutorial-image">
+                    <img src={tutorial9Image} alt="Tutorial 9" />
+                    <div className="travel-tutorial-overlay">
+                      <button onClick={() => setActiveVideo(video9)}>
+                        ▶ View Tutorial
+                      </button>
+                    </div>
+                  </div>
+                  <h3>Luggage Storage</h3>
+                </div>
+              </SwiperSlide>
+            </Swiper>
+          </div>
+        </div>
+
+        {activeVideo && (
+          <div
+            className="travel-video-modal"
+            onClick={() => setActiveVideo(null)}
+          >
+            <div
+              className="travel-video-content"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button
+                className="travel-video-close"
+                onClick={() => setActiveVideo(null)}
+              >
+                ×
+              </button>
+
+              <video src={activeVideo} controls autoPlay playsInline />
+            </div>
+          </div>
+        )}
       </section>
 
       <section className="eliteTestimonials tb-gap">
@@ -961,7 +1258,14 @@ const BeforeHome = ({ personDetails }) => {
                 </p>
 
                 <div className="eliteTestimonials__user">
-                  <img loading="lazy" decoding="async" width="55" height="55" src={user1} alt="" />
+                  <img
+                    loading="lazy"
+                    decoding="async"
+                    width="55"
+                    height="55"
+                    src={user1}
+                    alt=""
+                  />
 
                   <div>
                     <h4>Chris</h4>
@@ -990,7 +1294,14 @@ const BeforeHome = ({ personDetails }) => {
                 </p>
 
                 <div className="eliteTestimonials__user">
-                  <img loading="lazy" decoding="async" width="55" height="55" src={user4} alt="" />
+                  <img
+                    loading="lazy"
+                    decoding="async"
+                    width="55"
+                    height="55"
+                    src={user4}
+                    alt=""
+                  />
 
                   <div>
                     <h4>Megan</h4>
@@ -1016,7 +1327,14 @@ const BeforeHome = ({ personDetails }) => {
                 </p>
 
                 <div className="eliteTestimonials__user">
-                  <img loading="lazy" decoding="async" width="55" height="55" src={user2} alt="" />
+                  <img
+                    loading="lazy"
+                    decoding="async"
+                    width="55"
+                    height="55"
+                    src={user2}
+                    alt=""
+                  />
 
                   <div>
                     <h4>Selina Gomez</h4>
@@ -1041,7 +1359,14 @@ const BeforeHome = ({ personDetails }) => {
                 </p>
 
                 <div className="eliteTestimonials__user">
-                  <img loading="lazy" decoding="async" width="55" height="55" src={user3} alt="" />
+                  <img
+                    loading="lazy"
+                    decoding="async"
+                    width="55"
+                    height="55"
+                    src={user3}
+                    alt=""
+                  />
 
                   <div>
                     <h4>Jasper Collins</h4>
