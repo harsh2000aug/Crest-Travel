@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useForm, useFieldArray, Controller, useWatch } from "react-hook-form";
+import { State } from "country-state-city";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import {
@@ -1415,7 +1416,16 @@ function CardDetails({ register, errors }) {
    BILLING ADDRESS
 ========================================================= */
 
-function BillingAddress({ register, errors }) {
+function BillingAddress({ register, errors, control, setValue, clearErrors }) {
+  const selectedCountry = useWatch({
+    control,
+    name: "billing.country",
+  });
+
+  const stateOptions = selectedCountry
+    ? State.getStatesOfCountry(selectedCountry)
+    : [];
+
   return (
     <section className="fb-card-details-card">
       <div className="fb-form-grid fb-form-grid-two">
@@ -1484,31 +1494,6 @@ function BillingAddress({ register, errors }) {
         </div>
 
         {/* =================================================
-            STATE
-        ================================================= */}
-
-        <div className="fb-field">
-          <label>
-            State / Province <span>*</span>
-          </label>
-
-          <input
-            type="text"
-            placeholder="Enter state or province"
-            {...register("billing.state", {
-              required: "State / Province is required",
-
-              validate: (value) =>
-                value.trim() !== "" || "State / Province is required",
-            })}
-          />
-
-          {errors?.billing?.state && (
-            <small className="fb-error">{errors.billing.state.message}</small>
-          )}
-        </div>
-
-        {/* =================================================
             COUNTRY
         ================================================= */}
 
@@ -1520,6 +1505,13 @@ function BillingAddress({ register, errors }) {
           <select
             {...register("billing.country", {
               required: "Country is required",
+              onChange: () => {
+                setValue("billing.state", "", {
+                  shouldValidate: false,
+                });
+
+                clearErrors("billing.state");
+              },
             })}
           >
             <option value="">Select country</option>
@@ -1722,6 +1714,41 @@ function BillingAddress({ register, errors }) {
 
           {errors?.billing?.country && (
             <small className="fb-error">{errors.billing.country.message}</small>
+          )}
+        </div>
+
+        {/* =================================================
+            STATE
+        ================================================= */}
+
+        <div className="fb-field">
+          <label>
+            State / Province <span>*</span>
+          </label>
+
+          <select
+            {...register("billing.state", {
+              required: "State / Province is required",
+            })}
+            disabled={!selectedCountry || stateOptions.length === 0}
+          >
+            <option value="">
+              {!selectedCountry
+                ? "Select country first"
+                : stateOptions.length === 0
+                  ? "No states available"
+                  : "Select state"}
+            </option>
+
+            {stateOptions.map((state) => (
+              <option key={state.isoCode} value={state.name}>
+                {state.name}
+              </option>
+            ))}
+          </select>
+
+          {errors?.billing?.state && (
+            <small className="fb-error">{errors.billing.state.message}</small>
           )}
         </div>
 
@@ -2168,6 +2195,8 @@ export default function FlightBookingPage() {
     control,
     reset,
     handleSubmit,
+    setValue,
+    clearErrors,
     formState: { errors },
   } = useForm({
     defaultValues: {
@@ -3302,7 +3331,13 @@ export default function FlightBookingPage() {
               </div>
             </div>
 
-            <BillingAddress register={register} errors={errors} />
+            <BillingAddress
+              register={register}
+              errors={errors}
+              control={control}
+              setValue={setValue}
+              clearErrors={clearErrors}
+            />
 
             {/* =================================================
               05 - PAYMENT DETAILS
