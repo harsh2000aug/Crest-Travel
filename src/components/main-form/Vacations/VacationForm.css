@@ -21,21 +21,25 @@
 }
 
 .vacationForm__inputGroup {
-  height: 44px;
+  height: 60px;
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 0 13px;
-  border: 1px solid #222;
-  border-radius: 8px;
+  padding: 0 18px;
+  border: 1px solid #d6d6d6;
+  border-radius: 18px;
+  font-size: 15px;
   background: #fff;
+  outline: none;
+  transition: 0.3s;
+  width: 100%;
 }
 
 .vacationForm__inputGroup svg {
   width: 20px;
   height: 20px;
   flex-shrink: 0;
-  fill: #111;
+  fill: #0b2443;
 }
 
 .vacationForm__inputGroup input {
@@ -55,18 +59,19 @@
 }
 
 .vacationForm__submit {
-  height: 44px;
+  height: 60px;
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 9px;
   padding: 0 18px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 18px;
   background: #0b2443;
-  color: #fff;
-  font-size: 15px;
-  font-weight: 700;
+  color: #d8a437;
+  font-size: 18px;
+  font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
   transition: background 0.2s ease;
@@ -465,14 +470,12 @@
   color: #dc3545;
   font-size: 12px;
 }
-.vacationForm__monthDone{
- 
-    width: 100%;
-    margin-top: 5px;
-    padding: 10px;
-    background: #0b2443;
-    color: #fff;
-    border: none;
-    border-radius: 5px;
-
+.vacationForm__monthDone {
+  width: 100%;
+  margin-top: 5px;
+  padding: 10px;
+  background: #0b2443;
+  color: #fff;
+  border: none;
+  border-radius: 5px;
 }

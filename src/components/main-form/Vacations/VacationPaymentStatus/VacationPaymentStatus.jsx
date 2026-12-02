@@ -89,6 +89,10 @@ const VacationPaymentStatus = () => {
     navigate("/");
   };
 
+  const handleGoMyBookings = () => {
+    navigate("/my-bookings");
+  };
+
   return (
     <div className="vacationPaymentStatus">
       <div
@@ -164,9 +168,9 @@ const VacationPaymentStatus = () => {
             <button
               type="button"
               className="vacationPaymentStatus__button vacationPaymentStatus__button--success"
-              onClick={handleGoHome}
+              onClick={handleGoMyBookings}
             >
-              Go to Home Now
+              Go to My Bookings
             </button>
           </>
         )}

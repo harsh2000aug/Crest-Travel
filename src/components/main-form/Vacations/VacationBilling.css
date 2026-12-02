@@ -455,3 +455,181 @@
     transform: rotate(360deg);
   }
 }
+
+/* vaccation loader */
+
+.vacation-loader-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(5px);
+}
+
+.vacation-loader-container {
+  width: 340px;
+  max-width: 90%;
+  text-align: center;
+  padding: 25px;
+}
+
+.vacation-loader-sky {
+  height: 155px;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #e4f5ff, #ffffff);
+  border-radius: 20px;
+}
+
+.vacation-loader-sun {
+  position: absolute;
+  top: 22px;
+  right: 35px;
+  width: 38px;
+  height: 38px;
+  background: #ffca58;
+  border-radius: 50%;
+  box-shadow: 0 0 25px rgba(255, 202, 88, 0.5);
+  animation: vacation-sun-pulse 2s infinite alternate;
+}
+
+.vacation-loader-cloud {
+  position: absolute;
+  color: #fff;
+  font-size: 48px;
+  opacity: 0.9;
+}
+
+.vacation-loader-cloud-one {
+  top: 20px;
+  left: -55px;
+  animation: vacation-cloud-move 7s linear infinite;
+}
+
+.vacation-loader-cloud-two {
+  top: 65px;
+  left: -80px;
+  font-size: 38px;
+  animation: vacation-cloud-move 9s linear infinite 1s;
+}
+
+.vacation-loader-cloud-three {
+  top: 90px;
+  left: -60px;
+  font-size: 30px;
+  animation: vacation-cloud-move 11s linear infinite 2s;
+}
+
+.vacation-loader-plane {
+  position: absolute;
+  top: 52px;
+  left: 50%;
+  font-size: 55px;
+  color: #078caa;
+  transform: translateX(-50%);
+  animation: vacation-plane-fly 2s ease-in-out infinite;
+  z-index: 2;
+}
+
+.vacation-loader-flight-line {
+  position: absolute;
+  width: 90px;
+  height: 25px;
+  top: 85px;
+  left: 50%;
+  border-bottom: 2px dashed #078caa;
+  border-radius: 50%;
+  transform: translateX(-50%) rotate(-12deg);
+  opacity: 0.5;
+}
+
+.vacation-loader-content {
+  padding-top: 22px;
+}
+
+.vacation-loader-content h3 {
+  font-size: 23px;
+  font-weight: 700;
+  color: #153b50;
+  margin: 0 0 8px;
+}
+
+.vacation-loader-content p {
+  font-size: 14px;
+  color: #71818d;
+  margin: 0 0 22px;
+}
+
+.vacation-loader-progress {
+  width: 100%;
+  height: 7px;
+  border-radius: 20px;
+  background: #e8f0f3;
+  overflow: hidden;
+}
+
+.vacation-loader-progress-fill {
+  width: 40%;
+  height: 100%;
+  border-radius: 20px;
+  background: linear-gradient(90deg, #078caa, #48c6d8);
+  animation: vacation-progress 2.5s ease-in-out infinite;
+}
+
+.vacation-loader-caption {
+  display: block;
+  margin-top: 15px;
+  font-size: 11px;
+  color: #9aa8af;
+}
+
+@keyframes vacation-cloud-move {
+  from {
+    left: -80px;
+  }
+  to {
+    left: 110%;
+  }
+}
+
+@keyframes vacation-plane-fly {
+  0%,
+  100% {
+    top: 52px;
+    transform: translateX(-50%) rotate(-5deg);
+  }
+  50% {
+    top: 35px;
+    transform: translateX(-50%) rotate(5deg);
+  }
+}
+
+@keyframes vacation-sun-pulse {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.12);
+  }
+}
+
+@keyframes vacation-progress {
+  0% {
+    width: 10%;
+  }
+  50% {
+    width: 75%;
+  }
+  100% {
+    width: 95%;
+  }
+}
+
+@media (max-width: 480px) {
+  .vacation-loader-container {
+    width: 300px;
+  }
+}

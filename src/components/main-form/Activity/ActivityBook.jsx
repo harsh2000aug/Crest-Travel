@@ -10,6 +10,7 @@ import {
   activityOrderPlace,
 } from "../../../store/Services/AllApi";
 import { Link, useNavigate } from "react-router-dom";
+import { Country, State } from "country-state-city";
 
 const ActivityBook = () => {
   const navigate = useNavigate();
@@ -124,6 +125,7 @@ const ActivityBook = () => {
     handleSubmit,
     control,
     watch,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm({
     mode: "onBlur",
@@ -169,6 +171,14 @@ const ActivityBook = () => {
   });
 
   const bookingQuestionValues = watch("bookingQuestions");
+
+  const countries = Country.getAllCountries();
+
+  const selectedCountry = watch("country");
+
+  const states = selectedCountry
+    ? State.getStatesOfCountry(selectedCountry)
+    : [];
 
   const normalizeCardNumber = (value) => String(value || "").replace(/\D/g, "");
 
@@ -1623,6 +1633,71 @@ const ActivityBook = () => {
 
                     <div className="activity-book-field">
                       <label>
+                        Country <span>*</span>
+                      </label>
+
+                      <select
+                        {...register("country", {
+                          required: "Country is required",
+                          onChange: () => {
+                            setValue("state", "", {
+                              shouldValidate: false,
+                              shouldDirty: true,
+                            });
+                          },
+                        })}
+                      >
+                        <option value="">Select country</option>
+
+                        {countries.map((country) => (
+                          <option key={country.isoCode} value={country.isoCode}>
+                            {country.name}
+                          </option>
+                        ))}
+                      </select>
+
+                      {errors.country && (
+                        <span className="activity-book-error">
+                          {errors.country.message}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="activity-book-field">
+                      <label>
+                        State <span>*</span>
+                      </label>
+
+                      <select
+                        {...register("state", {
+                          required: "State is required",
+                        })}
+                        disabled={!selectedCountry || states.length === 0}
+                      >
+                        <option value="">
+                          {!selectedCountry
+                            ? "First select country"
+                            : states.length === 0
+                              ? "No states available"
+                              : "Select state"}
+                        </option>
+
+                        {states.map((state) => (
+                          <option key={state.isoCode} value={state.name}>
+                            {state.name}
+                          </option>
+                        ))}
+                      </select>
+
+                      {errors.state && (
+                        <span className="activity-book-error">
+                          {errors.state.message}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="activity-book-field">
+                      <label>
                         City <span>*</span>
                       </label>
 
@@ -1637,55 +1712,6 @@ const ActivityBook = () => {
                       {errors.city && (
                         <span className="activity-book-error">
                           {errors.city.message}
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="activity-book-field">
-                      <label>
-                        State <span>*</span>
-                      </label>
-
-                      <input
-                        type="text"
-                        {...register("state", {
-                          required: "State is required",
-                        })}
-                        placeholder="Enter state"
-                      />
-
-                      {errors.state && (
-                        <span className="activity-book-error">
-                          {errors.state.message}
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="activity-book-field">
-                      <label>
-                        Country <span>*</span>
-                      </label>
-
-                      <select
-                        {...register("country", {
-                          required: "Country is required",
-                        })}
-                      >
-                        <option value="">Select country</option>
-                        <option value="IN">India</option>
-                        <option value="US">United States</option>
-                        <option value="GB">United Kingdom</option>
-                        <option value="AE">United Arab Emirates</option>
-                        <option value="CA">Canada</option>
-                        <option value="AU">Australia</option>
-                        <option value="SG">Singapore</option>
-                        <option value="FR">France</option>
-                        <option value="DE">Germany</option>
-                      </select>
-
-                      {errors.country && (
-                        <span className="activity-book-error">
-                          {errors.country.message}
                         </span>
                       )}
                     </div>

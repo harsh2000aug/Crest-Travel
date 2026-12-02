@@ -3,6 +3,7 @@ import { useForm } from "react-hook-form";
 import "./VacationBilling.css";
 import HeaderInner from "../../../reuseable-components/HeaderInner";
 import Footer from "../../../reuseable-components/Footer";
+import { Country, State } from "country-state-city";
 import {
   vacationAddOrder,
   vacationHold,
@@ -72,17 +73,8 @@ const formatApiTime = (value) => {
   return `${String(hours).padStart(2, "0")}:${minutes} ${period.toUpperCase()}`;
 };
 
-const getCountryCode = (country) => {
-  const countryCodes = {
-    India: "IN",
-    "United States": "US",
-    "United Kingdom": "GB",
-    Canada: "CA",
-    Australia: "AU",
-  };
+const getCountryCode = (country) => country || "";
 
-  return countryCodes[country] || country;
-};
 const encodePaymentValue = (value) => {
   return window.btoa(String(value || "").trim());
 };
@@ -122,6 +114,8 @@ const VacationBilling = () => {
   const {
     register,
     handleSubmit,
+    watch,
+    setValue,
     formState: { errors, isSubmitting },
     reset,
   } = useForm({
@@ -130,7 +124,7 @@ const VacationBilling = () => {
       lastName: "",
       email: "",
       phone: "",
-      country: "India",
+      country: "IN",
       address: "",
       apartment: "",
       city: "",
@@ -142,6 +136,15 @@ const VacationBilling = () => {
       cvv: "",
     },
   });
+
+  const countries = Country.getAllCountries();
+
+  const selectedCountry = watch("country");
+
+  const states = selectedCountry
+    ? State.getStatesOfCountry(selectedCountry)
+    : [];
+
   const [bookingData] = useState(() => {
     try {
       const savedBookingData = sessionStorage.getItem("vacationBookingData");
@@ -435,6 +438,41 @@ const VacationBilling = () => {
 
   return (
     <>
+      {loading && (
+        <div className="vacation-loader-overlay">
+          <div className="vacation-loader-container">
+            <div className="vacation-loader-sky">
+              <div className="vacation-loader-sun"></div>
+
+              <div className="vacation-loader-cloud vacation-loader-cloud-one">
+                ☁
+              </div>
+              <div className="vacation-loader-cloud vacation-loader-cloud-two">
+                ☁
+              </div>
+              <div className="vacation-loader-cloud vacation-loader-cloud-three">
+                ☁
+              </div>
+
+              <div className="vacation-loader-plane">✈</div>
+
+              <div className="vacation-loader-flight-line"></div>
+            </div>
+
+            <div className="vacation-loader-content">
+              <h3>Almost There!</h3>
+
+              <div className="vacation-loader-progress">
+                <div className="vacation-loader-progress-fill"></div>
+              </div>
+
+              <span className="vacation-loader-caption">
+                Your next adventure is just around the corner!
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
       <HeaderInner />
       {isPaymentRedirecting && (
         <div
@@ -565,29 +603,6 @@ const VacationBilling = () => {
                     </div>
 
                     <div className="vacationBilling__field vacationBilling__fullWidth">
-                      <label htmlFor="country">Country</label>
-                      <select
-                        id="country"
-                        className={errors.country ? "inputError" : ""}
-                        {...register("country", {
-                          required: "Country is required",
-                        })}
-                      >
-                        <option value="">Select country</option>
-                        <option value="India">India</option>
-                        <option value="United States">United States</option>
-                        <option value="United Kingdom">United Kingdom</option>
-                        <option value="Canada">Canada</option>
-                        <option value="Australia">Australia</option>
-                      </select>
-                      {errors.country && (
-                        <span className="vacationBilling__error">
-                          {errors.country.message}
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="vacationBilling__field vacationBilling__fullWidth">
                       <label htmlFor="address">Street Address</label>
                       <input
                         id="address"
@@ -625,6 +640,82 @@ const VacationBilling = () => {
                     </div>
 
                     <div className="vacationBilling__field">
+                      <label htmlFor="country">Country</label>
+
+                      <select
+                        id="country"
+                        className={errors.country ? "inputError" : ""}
+                        {...register("country", {
+                          required: "Country is required",
+                          onChange: (event) => {
+                            setValue("state", "", {
+                              shouldDirty: true,
+                              shouldValidate: false,
+                            });
+                          },
+                        })}
+                      >
+                        <option value="">Select country</option>
+
+                        {countries.map((country) => (
+                          <option key={country.isoCode} value={country.isoCode}>
+                            {country.name}
+                          </option>
+                        ))}
+                      </select>
+
+                      {errors.country && (
+                        <span className="vacationBilling__error">
+                          {errors.country.message}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="vacationBilling__field">
+                      <label htmlFor="state">State</label>
+
+                      <select
+                        id="state"
+                        className={errors.state ? "inputError" : ""}
+                        disabled={!selectedCountry || states.length === 0}
+                        {...register("state", {
+                          validate: (value) => {
+                            const currentCountry = watch("country");
+
+                            const currentStates =
+                              State.getStatesOfCountry(currentCountry);
+
+                            if (currentStates.length === 0) {
+                              return true;
+                            }
+
+                            return value !== "" || "Please select a state";
+                          },
+                        })}
+                      >
+                        <option value="">
+                          {!selectedCountry
+                            ? "First select country"
+                            : states.length === 0
+                              ? "No states available"
+                              : "Select state"}
+                        </option>
+
+                        {states.map((state) => (
+                          <option key={state.isoCode} value={state.name}>
+                            {state.name}
+                          </option>
+                        ))}
+                      </select>
+
+                      {errors.state && (
+                        <span className="vacationBilling__error">
+                          {errors.state.message}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="vacationBilling__field">
                       <label htmlFor="city">City</label>
                       <input
                         id="city"
@@ -638,24 +729,6 @@ const VacationBilling = () => {
                       {errors.city && (
                         <span className="vacationBilling__error">
                           {errors.city.message}
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="vacationBilling__field">
-                      <label htmlFor="state">State</label>
-                      <input
-                        id="state"
-                        type="text"
-                        placeholder="Enter state"
-                        className={errors.state ? "inputError" : ""}
-                        {...register("state", {
-                          required: "State is required",
-                        })}
-                      />
-                      {errors.state && (
-                        <span className="vacationBilling__error">
-                          {errors.state.message}
                         </span>
                       )}
                     </div>

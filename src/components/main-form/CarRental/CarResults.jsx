@@ -1117,7 +1117,7 @@ const CarResults = () => {
                 <div>
                   <h2>Rental Cars</h2>
 
-                  <p>{filteredCars.length} cars available</p>
+                  <p>{resultData?.count} cars available</p>
                 </div>
 
                 <div className="car-results-sort-wrapper">

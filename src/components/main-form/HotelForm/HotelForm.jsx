@@ -12,6 +12,7 @@ import {
   ChildCountToStore,
   TotalRooms,
 } from "../../../atoms/userAtom";
+import { FaCalendarDays } from "react-icons/fa6";
 const HotelForm = () => {
   const [showPopup, setShowPopup] = useState(false);
   const [adults, setAdults] = useState(1);

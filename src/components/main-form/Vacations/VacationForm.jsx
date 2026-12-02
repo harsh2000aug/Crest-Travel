@@ -219,8 +219,6 @@ const VacationForm = () => {
               errors.destination ? "vacationForm__inputGroup--error" : ""
             }`}
           >
-            <FaMapMarkerAlt />
-
             <Controller
               name="destination"
               control={control}
@@ -324,8 +322,6 @@ const VacationForm = () => {
               setShowSuggestions(false);
             }}
           >
-            <FaRegCalendarDays />
-
             <Controller
               name="dates"
               control={control}
@@ -425,14 +421,11 @@ const VacationForm = () => {
         </div>
 
         <button className="vacationForm__submit" type="submit">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M10 4a6 6 0 1 0 3.86 10.6L19.25 20 21 18.25l-5.4-5.39A6 6 0 0 0 10 4Zm0 2a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z" />
-          </svg>
-          See 1000+ Rentals
+          See All Rentals
         </button>
       </form>
 
-      <div className="vacationForm__recommendations">
+      {/* <div className="vacationForm__recommendations">
         <div className="vacationForm__price">
           7 Nights from <strong>$ 499</strong>
         </div>
@@ -461,7 +454,7 @@ const VacationForm = () => {
           <span>•••</span>
           See all
         </button>
-      </div>
+      </div> */}
     </section>
   );
 };

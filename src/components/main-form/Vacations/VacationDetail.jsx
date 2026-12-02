@@ -293,24 +293,35 @@ const getAvailableStartDates = (units) => {
 
   units.forEach((unit) => {
     const startDate = parseAvailabilityDate(unit.checkInDate);
-    const endDate = parseAvailabilityDate(unit.checkOutDate);
 
-    if (!startDate || !endDate || endDate < startDate) {
-      return;
-    }
-
-    for (
-      let currentDate = startDate;
-      currentDate <= endDate;
-      currentDate = addDays(currentDate, 1)
-    ) {
-      datesByDay.set(getCalendarDayNumber(currentDate), currentDate);
+    if (startDate) {
+      datesByDay.set(getCalendarDayNumber(startDate), startDate);
     }
   });
 
-  return [...datesByDay.values()].sort((firstDate, secondDate) => {
-    return firstDate - secondDate;
-  });
+  return [...datesByDay.values()].sort(
+    (firstDate, secondDate) => firstDate - secondDate,
+  );
+};
+
+const getAvailableCheckoutDates = (units, selectedStartDate) => {
+  if (!selectedStartDate) {
+    return [];
+  }
+
+  const selectedStartDay = getCalendarDayNumber(selectedStartDate);
+
+  return units
+    .filter((unit) => {
+      const unitStartDate = parseAvailabilityDate(unit.checkInDate);
+
+      return (
+        unitStartDate &&
+        getCalendarDayNumber(unitStartDate) === selectedStartDay
+      );
+    })
+    .map((unit) => parseAvailabilityDate(unit.checkOutDate))
+    .filter(Boolean);
 };
 
 const formatNearestAirport = (airport) => {
@@ -353,7 +364,7 @@ const ResortRating = ({ rating }) => {
         index < normalizedRating ? (
           <FaStar key={index} />
         ) : (
-          <FaRegStar key={index} />
+          <FaStar key={index} />
         ),
       )}
     </span>
@@ -591,18 +602,30 @@ const VacationDetail = () => {
     });
   };
 
-  const handleDateRangeChange = (groupIndex, dates) => {
+  const handleDateRangeChange = (groupIndex, dates, units) => {
     const [startDate, endDate] = dates;
     const normalizedStartDate = startDate ? startOfDay(startDate) : null;
     let normalizedEndDate = endDate ? startOfDay(endDate) : null;
 
-    if (
-      normalizedStartDate &&
-      normalizedEndDate &&
-      getNumberOfNights(normalizedStartDate, normalizedEndDate) >
-        MAX_SELECTION_DAYS
-    ) {
-      normalizedEndDate = addDays(normalizedStartDate, MAX_SELECTION_DAYS);
+    if (normalizedStartDate && normalizedEndDate) {
+      const selectedStartDay = getCalendarDayNumber(normalizedStartDate);
+
+      const isValidRange = units.some((unit) => {
+        const unitStartDate = parseAvailabilityDate(unit.checkInDate);
+        const unitEndDate = parseAvailabilityDate(unit.checkOutDate);
+
+        return (
+          unitStartDate &&
+          unitEndDate &&
+          getCalendarDayNumber(unitStartDate) === selectedStartDay &&
+          getCalendarDayNumber(unitEndDate) ===
+            getCalendarDayNumber(normalizedEndDate)
+        );
+      });
+
+      if (!isValidRange) {
+        normalizedEndDate = null;
+      }
     }
 
     setSelectedDateRanges((current) => ({
@@ -872,26 +895,44 @@ const VacationDetail = () => {
             <div className="vacationDetail__availabilityList">
               {availability.map((group, groupIndex) => {
                 const units = getUnits(group);
+
                 const availableStartDates = getAvailableStartDates(units);
+
                 const firstAvailableDate = availableStartDates[0] || null;
+
                 const lastAvailableDate =
                   availableStartDates[availableStartDates.length - 1] || null;
+
                 const selectedRange = selectedDateRanges[groupIndex] || [
                   null,
                   null,
                 ];
+
                 const [selectedStartDate, selectedEndDate] = selectedRange;
+
                 const selectingCheckout =
                   Boolean(selectedStartDate) && !selectedEndDate;
-                const maximumCheckoutDate = selectedStartDate
-                  ? addDays(selectedStartDate, MAX_SELECTION_DAYS)
-                  : null;
+
+                const availableCheckoutDates = getAvailableCheckoutDates(
+                  units,
+                  selectedStartDate,
+                );
+
+                const maximumCheckoutDate =
+                  availableCheckoutDates.length > 0
+                    ? availableCheckoutDates.reduce((latest, date) =>
+                        date > latest ? date : latest,
+                      )
+                    : null;
+
                 const calendarMinimumDate = selectingCheckout
                   ? selectedStartDate
                   : firstAvailableDate;
+
                 const calendarMaximumDate = selectingCheckout
                   ? maximumCheckoutDate
                   : lastAvailableDate;
+
                 const selectedUnit = units.find((unit) => {
                   if (!selectedStartDate) {
                     return false;
@@ -905,6 +946,7 @@ const VacationDetail = () => {
                       getCalendarDayNumber(selectedStartDate)
                   );
                 });
+
                 const displayedUnit = selectedUnit || units[0];
                 const selectedNights = getNumberOfNights(
                   selectedStartDate,
@@ -1021,7 +1063,11 @@ const VacationDetail = () => {
                                   startDate={selectedStartDate}
                                   endDate={selectedEndDate}
                                   onChange={(dates) =>
-                                    handleDateRangeChange(groupIndex, dates)
+                                    handleDateRangeChange(
+                                      groupIndex,
+                                      dates,
+                                      units,
+                                    )
                                   }
                                   selectsRange
                                   inline
@@ -1030,7 +1076,7 @@ const VacationDetail = () => {
                                   maxDate={calendarMaximumDate}
                                   includeDates={
                                     selectingCheckout
-                                      ? undefined
+                                      ? availableCheckoutDates
                                       : availableStartDates
                                   }
                                   openToDate={
