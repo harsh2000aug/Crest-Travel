@@ -340,7 +340,7 @@ const CarForm = () => {
                 }}
               >
                 <div className="car-pickup-suggestion-row">
-                  <MapPin size={19} className="car-pickup-location-icon" />
+                  <MapPin className="car-pickup-location-icon" />
 
                   <div className="car-pickup-suggestion-content">
                     <div className="car-pickup-suggestion-name">
@@ -408,21 +408,26 @@ const CarForm = () => {
                   handleDropoffSelect(location);
                 }}
               >
-                <div className="car-dropoff-suggestion-name">
-                  {location?.name || "Unknown Location"}
+                <div className="car-pickup-suggestion-row">
+                  <MapPin className="car-pickup-location-icon" />
+                  <div className="car-pickup-suggestion-content">
+                    <div className="car-dropoff-suggestion-name">
+                      {location?.name || "Unknown Location"}
+                    </div>
+
+                    {location?.state && (
+                      <div className="car-dropoff-suggestion-detail">
+                        {location.state}
+                      </div>
+                    )}
+
+                    {location?.country && (
+                      <div className="car-dropoff-suggestion-detail">
+                        {location.country}
+                      </div>
+                    )}
+                  </div>
                 </div>
-
-                {location?.state && (
-                  <div className="car-dropoff-suggestion-detail">
-                    {location.state}
-                  </div>
-                )}
-
-                {location?.country && (
-                  <div className="car-dropoff-suggestion-detail">
-                    {location.country}
-                  </div>
-                )}
               </li>
             ))}
           </ul>
