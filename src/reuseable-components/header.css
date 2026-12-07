@@ -644,11 +644,12 @@ header {
   flex: 1;
 }
 
-.luxFooter__column h4 {
+.luxFooter__column span {
   color: #d4a64a;
   font-size: 14px;
   letter-spacing: 2px;
   margin-bottom: 25px;
+  font-weight: 700;
 }
 
 .luxFooter__column a {
@@ -657,6 +658,7 @@ header {
   color: rgba(255, 255, 255, 0.75);
   margin-bottom: 18px;
   transition: 0.3s;
+  margin-top: 20px;
 }
 
 .luxFooter__column a:hover {

@@ -267,9 +267,9 @@ const BlogPage = () => {
               <div className="tripoFullBlogAuthorBoxContent">
                 <span className="tripoFullBlogWrittenBy">Written by</span>
 
-                <h3 className="tripoFullBlogAuthorBoxName">
+                <span className="tripoFullBlogAuthorBoxName">
                   {blog.authorName || "Admin"}
-                </h3>
+                </span>
 
                 {blog.instagramLink && (
                   <a
@@ -359,9 +359,9 @@ const BlogPage = () => {
                 <div className="tripoFullBlogAuthorBoxContent">
                   <span className="tripoFullBlogWrittenBy">Written by</span>
 
-                  <h3 className="tripoFullBlogAuthorBoxName">
+                  <span className="tripoFullBlogAuthorBoxName">
                     {blog.authorName || "Admin"}
-                  </h3>
+                  </span>
 
                   {blog.authorBio && (
                     <p className="tripoFullBlogAuthorBoxBio">
@@ -384,7 +384,7 @@ const BlogPage = () => {
             </div>
             <div className="blog-right">
               <aside className="tripoLatestBlogsSidebar">
-                <h2 className="tripoLatestBlogsHeading">Latest Blogs</h2>
+                <span className="tripoLatestBlogsHeading">Latest Blogs</span>
 
                 <div className="tripoLatestBlogsList">
                   {latestBlogs.length > 0 ? (
