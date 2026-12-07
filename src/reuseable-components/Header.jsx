@@ -759,7 +759,7 @@ const Header = ({ personDetails }) => {
                       value:
                         /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@#$%^&*!])[A-Za-z\d@#$%^&*!]{8,}$/,
                       message:
-                        "Password must be like Harsh@2023 (uppercase, lowercase, number & special character)",
+                        "Password must be 8 characters long and contain uppercase, lowercase, number & special character)",
                     },
                   })}
                 />
