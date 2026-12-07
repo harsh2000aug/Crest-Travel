@@ -5,7 +5,7 @@ import Loader from "../../../reuseable-components/Loader/Loader";
 import { suggestionFlight } from "../../../store/Services/AllApi";
 import { useForm, Controller } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
-
+import { Plane } from "lucide-react";
 const FlightForm = () => {
   const [tripType, setTripType] = useState("round");
   const [returnDate, setReturnDate] = useState(null);
@@ -24,6 +24,9 @@ const FlightForm = () => {
   const [fromAirport, setFromAirport] = useState(null);
   const [toAirport, setToAirport] = useState(null);
 
+  const [fromLoading, setFromLoading] = useState(false);
+  const [toLoading, setToLoading] = useState(false);
+
   const [travelers, setTravelers] = useState({
     adults: 1,
     children: 0,
@@ -40,6 +43,8 @@ const FlightForm = () => {
     toDropdown: [],
     showFrom: false,
     showTo: false,
+    fromLoading: false,
+    toLoading: false,
   });
 
   const [multiCityFlights, setMultiCityFlights] = useState([
@@ -136,11 +141,20 @@ const FlightForm = () => {
     if (!value.trim()) {
       if (type === "from") {
         setFromDropdown([]);
+        setFromLoading(false);
       } else {
         setToDropdown([]);
+        setToLoading(false);
       }
-
       return;
+    }
+
+    if (type === "from") {
+      setFromLoading(true);
+      setShowFrom(true);
+    } else {
+      setToLoading(true);
+      setShowTo(true);
     }
 
     try {
@@ -160,6 +174,18 @@ const FlightForm = () => {
       }
     } catch (error) {
       console.log(error);
+
+      if (type === "from") {
+        setFromDropdown([]);
+      } else {
+        setToDropdown([]);
+      }
+    } finally {
+      if (type === "from") {
+        setFromLoading(false);
+      } else {
+        setToLoading(false);
+      }
     }
   };
 
@@ -190,26 +216,41 @@ const FlightForm = () => {
   const handleMultiCityDropdown = async (index, type, value) => {
     if (!value.trim()) {
       setMultiCityFlights((prev) =>
-        prev.map((flight, i) => {
-          if (i !== index) return flight;
-
-          return {
-            ...flight,
-            ...(type === "from"
-              ? {
-                  fromDropdown: [],
-                  showFrom: false,
-                }
-              : {
-                  toDropdown: [],
-                  showTo: false,
-                }),
-          };
-        }),
+        prev.map((flight, i) =>
+          i !== index
+            ? flight
+            : {
+                ...flight,
+                ...(type === "from"
+                  ? {
+                      fromDropdown: [],
+                      showFrom: false,
+                      fromLoading: false,
+                    }
+                  : {
+                      toDropdown: [],
+                      showTo: false,
+                      toLoading: false,
+                    }),
+              },
+        ),
       );
 
       return;
     }
+
+    setMultiCityFlights((prev) =>
+      prev.map((flight, i) =>
+        i !== index
+          ? flight
+          : {
+              ...flight,
+              ...(type === "from"
+                ? { fromLoading: true, showFrom: true }
+                : { toLoading: true, showTo: true }),
+            },
+      ),
+    );
 
     try {
       const res = await suggestionFlight({
@@ -222,25 +263,32 @@ const FlightForm = () => {
       const result = res?.data?.locations?.result || [];
 
       setMultiCityFlights((prev) =>
-        prev.map((flight, i) => {
-          if (i !== index) return flight;
-
-          return {
-            ...flight,
-            ...(type === "from"
-              ? {
-                  fromDropdown: result,
-                  showFrom: true,
-                }
-              : {
-                  toDropdown: result,
-                  showTo: true,
-                }),
-          };
-        }),
+        prev.map((flight, i) =>
+          i !== index
+            ? flight
+            : {
+                ...flight,
+                ...(type === "from"
+                  ? { fromDropdown: result }
+                  : { toDropdown: result }),
+              },
+        ),
       );
     } catch (error) {
       console.log(error);
+    } finally {
+      setMultiCityFlights((prev) =>
+        prev.map((flight, i) =>
+          i !== index
+            ? flight
+            : {
+                ...flight,
+                ...(type === "from"
+                  ? { fromLoading: false }
+                  : { toLoading: false }),
+              },
+        ),
+      );
     }
   };
 
@@ -548,7 +596,6 @@ const FlightForm = () => {
 
                           updateMultiCityFlight(index, "departure", value);
                           updateMultiCityFlight(index, "fromAirport", null);
-                          updateMultiCityFlight(index, "showFrom", true);
 
                           setValue(
                             `multiCityFlights.${index}.departure`,
@@ -562,16 +609,22 @@ const FlightForm = () => {
                           setValue(
                             `multiCityFlights.${index}.fromAirport`,
                             null,
-                            {
-                              shouldDirty: true,
-                              shouldValidate: false,
-                            },
                           );
 
                           clearErrors([
                             `multiCityFlights.${index}.departure`,
                             `multiCityFlights.${index}.fromAirport`,
                           ]);
+
+                          if (!value.trim()) {
+                            updateMultiCityFlight(index, "fromDropdown", []);
+                            updateMultiCityFlight(index, "showFrom", false);
+                            updateMultiCityFlight(index, "fromLoading", false);
+                          } else {
+                            updateMultiCityFlight(index, "fromDropdown", []);
+                            updateMultiCityFlight(index, "showFrom", true);
+                            updateMultiCityFlight(index, "fromLoading", true);
+                          }
                         }}
                         onFocus={() => {
                           if (flight.fromDropdown.length > 0) {
@@ -586,29 +639,56 @@ const FlightForm = () => {
                         </span>
                       )}
 
-                      {flight.showFrom && flight.fromDropdown?.length > 0 && (
-                        <div className="dropdownFlight">
-                          {flight.fromDropdown.map((airport, airportIndex) => (
-                            <div
-                              key={airportIndex}
-                              className="dropdown-item"
-                              onMouseDown={(e) => {
-                                e.preventDefault();
-
-                                selectMultiCityAirport(index, "from", airport);
-                              }}
-                            >
-                              <div className="airport-row">
-                                <div>
-                                  <div className="city-name">
-                                    {airport.fullname}
-                                  </div>
-                                </div>
+                      {flight.showFrom &&
+                        (flight.fromLoading ||
+                          flight.fromDropdown?.length > 0) && (
+                          <div className="dropdownFlight">
+                            {flight.fromLoading && (
+                              <div className="hotel-searching">
+                                Searching...
+                                <span className="hotel-search-spinner"></span>
                               </div>
-                            </div>
-                          ))}
-                        </div>
-                      )}
+                            )}
+
+                            {!flight.fromLoading &&
+                              flight.fromDropdown.map(
+                                (airport, airportIndex) => {
+                                  const airportParts =
+                                    airport.fullname.split(",");
+                                  const airportName = airportParts[0];
+                                  const airportLocation = airportParts
+                                    .slice(1)
+                                    .join(",")
+                                    .trim();
+
+                                  return (
+                                    <div
+                                      key={airportIndex}
+                                      className="dropdown-item"
+                                      onMouseDown={(e) => {
+                                        e.preventDefault();
+                                        selectMultiCityAirport(
+                                          index,
+                                          "from",
+                                          airport,
+                                        );
+                                      }}
+                                    >
+                                      <div className="airport-row">
+                                        <Plane className="flight-plane-icon" />
+
+                                        <div className="city-name">
+                                          {airportName}
+                                          <br />
+                                          <span>{airportLocation}</span>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  );
+                                },
+                              )}
+                          </div>
+                        )}
                     </div>
 
                     <div className="input-group">
@@ -630,7 +710,6 @@ const FlightForm = () => {
 
                           updateMultiCityFlight(index, "destination", value);
                           updateMultiCityFlight(index, "toAirport", null);
-                          updateMultiCityFlight(index, "showTo", true);
 
                           setValue(
                             `multiCityFlights.${index}.destination`,
@@ -641,19 +720,22 @@ const FlightForm = () => {
                             },
                           );
 
-                          setValue(
-                            `multiCityFlights.${index}.toAirport`,
-                            null,
-                            {
-                              shouldDirty: true,
-                              shouldValidate: false,
-                            },
-                          );
+                          setValue(`multiCityFlights.${index}.toAirport`, null);
 
                           clearErrors([
                             `multiCityFlights.${index}.destination`,
                             `multiCityFlights.${index}.toAirport`,
                           ]);
+
+                          if (!value.trim()) {
+                            updateMultiCityFlight(index, "toDropdown", []);
+                            updateMultiCityFlight(index, "showTo", false);
+                            updateMultiCityFlight(index, "toLoading", false);
+                          } else {
+                            updateMultiCityFlight(index, "toDropdown", []);
+                            updateMultiCityFlight(index, "showTo", true);
+                            updateMultiCityFlight(index, "toLoading", true);
+                          }
                         }}
                         onFocus={() => {
                           if (flight.toDropdown.length > 0) {
@@ -668,29 +750,53 @@ const FlightForm = () => {
                         </span>
                       )}
 
-                      {flight.showTo && flight.toDropdown?.length > 0 && (
-                        <div className="dropdownFlight">
-                          {flight.toDropdown.map((airport, airportIndex) => (
-                            <div
-                              key={airportIndex}
-                              className="dropdown-item"
-                              onMouseDown={(e) => {
-                                e.preventDefault();
-
-                                selectMultiCityAirport(index, "to", airport);
-                              }}
-                            >
-                              <div className="airport-row">
-                                <div>
-                                  <div className="city-name">
-                                    {airport.fullname}
-                                  </div>
-                                </div>
+                      {flight.showTo &&
+                        (flight.toLoading || flight.toDropdown?.length > 0) && (
+                          <div className="dropdownFlight">
+                            {flight.toLoading && (
+                              <div className="hotel-searching">
+                                Searching...
+                                <span className="hotel-search-spinner"></span>
                               </div>
-                            </div>
-                          ))}
-                        </div>
-                      )}
+                            )}
+
+                            {!flight.toLoading &&
+                              flight.toDropdown.map((airport, airportIndex) => {
+                                const airportParts =
+                                  airport.fullname.split(",");
+                                const airportName = airportParts[0];
+                                const airportLocation = airportParts
+                                  .slice(1)
+                                  .join(",")
+                                  .trim();
+
+                                return (
+                                  <div
+                                    key={airportIndex}
+                                    className="dropdown-item"
+                                    onMouseDown={(e) => {
+                                      e.preventDefault();
+                                      selectMultiCityAirport(
+                                        index,
+                                        "to",
+                                        airport,
+                                      );
+                                    }}
+                                  >
+                                    <div className="airport-row">
+                                      <Plane className="flight-plane-icon" />
+
+                                      <div className="city-name">
+                                        {airportName}
+                                        <br />
+                                        <span>{airportLocation}</span>
+                                      </div>
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                          </div>
+                        )}
                     </div>
 
                     <div className="input-group">
@@ -895,6 +1001,8 @@ const FlightForm = () => {
                     onChange={(e) => {
                       setDeparture(e.target.value);
                       setFromAirport(null);
+                      setFromDropdown([]);
+                      setFromLoading(true);
                       setShowFrom(true);
                     }}
                   />
@@ -903,28 +1011,47 @@ const FlightForm = () => {
                     <span className="error">{errors.departure.message}</span>
                   )}
 
-                  {showFrom && fromDropdown.length > 0 && (
+                  {showFrom && (fromLoading || fromDropdown.length > 0) && (
                     <div className="dropdownFlight">
-                      {fromDropdown.map((item, index) => (
-                        <div
-                          key={index}
-                          className="dropdown-item"
-                          onMouseDown={(e) => {
-                            e.preventDefault();
+                      {fromLoading && (
+                        <div className="hotel-searching">
+                          Searching...
+                          <span className="hotel-search-spinner"></span>
+                        </div>
+                      )}
 
-                            setDeparture(item.fullname);
-                            setFromAirport(item);
-                            setShowFrom(false);
-                            setFromDropdown([]);
-                          }}
-                        >
-                          <div className="airport-row">
-                            <div>
-                              <div className="city-name">{item.fullname}</div>
+                      {!fromLoading &&
+                        fromDropdown.map((item, index) => (
+                          <div
+                            key={index}
+                            className="dropdown-item"
+                            onMouseDown={(e) => {
+                              e.preventDefault();
+
+                              setDeparture(item.fullname);
+                              setFromAirport(item);
+                              setShowFrom(false);
+                              setFromDropdown([]);
+                              setFromLoading(false);
+                            }}
+                          >
+                            <div className="airport-row">
+                              <Plane className="flight-plane-icon" size={18} />
+
+                              <div className="city-name">
+                                {item.fullname.split(",")[0]}
+                                <br />
+                                <span>
+                                  {item.fullname
+                                    .split(",")
+                                    .slice(1)
+                                    .join(",")
+                                    .trim()}
+                                </span>
+                              </div>
                             </div>
                           </div>
-                        </div>
-                      ))}
+                        ))}
                     </div>
                   )}
                 </div>
@@ -942,6 +1069,8 @@ const FlightForm = () => {
                     onChange={(e) => {
                       setDestination(e.target.value);
                       setToAirport(null);
+                      setToDropdown([]);
+                      setToLoading(true);
                       setShowTo(true);
                     }}
                   />
@@ -950,28 +1079,47 @@ const FlightForm = () => {
                     <span className="error">{errors.destination.message}</span>
                   )}
 
-                  {showTo && toDropdown.length > 0 && (
+                  {showTo && (toLoading || toDropdown.length > 0) && (
                     <div className="dropdownFlight">
-                      {toDropdown.map((item, index) => (
-                        <div
-                          key={index}
-                          className="dropdown-item"
-                          onMouseDown={(e) => {
-                            e.preventDefault();
+                      {toLoading && (
+                        <div className="hotel-searching">
+                          Searching...
+                          <span className="hotel-search-spinner"></span>
+                        </div>
+                      )}
 
-                            setDestination(item.fullname);
-                            setToAirport(item);
-                            setShowTo(false);
-                            setToDropdown([]);
-                          }}
-                        >
-                          <div className="airport-row">
-                            <div>
-                              <div className="city-name">{item.fullname}</div>
+                      {!toLoading &&
+                        toDropdown.map((item, index) => (
+                          <div
+                            key={index}
+                            className="dropdown-item"
+                            onMouseDown={(e) => {
+                              e.preventDefault();
+
+                              setDestination(item.fullname);
+                              setToAirport(item);
+                              setShowTo(false);
+                              setToDropdown([]);
+                              setToLoading(false);
+                            }}
+                          >
+                            <div className="airport-row">
+                              <Plane className="flight-plane-icon" size={18} />
+
+                              <div className="city-name">
+                                {item.fullname.split(",")[0]}
+                                <br />
+                                <span>
+                                  {item.fullname
+                                    .split(",")
+                                    .slice(1)
+                                    .join(",")
+                                    .trim()}
+                                </span>
+                              </div>
                             </div>
                           </div>
-                        </div>
-                      ))}
+                        ))}
                     </div>
                   )}
                 </div>

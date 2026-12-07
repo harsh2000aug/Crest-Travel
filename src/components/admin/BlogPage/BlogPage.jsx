@@ -235,7 +235,9 @@ const BlogPage = () => {
 
       <main
         className="tripoFullBlogPage"
-        data-prerender-ready={blog.slug === slug ? location.pathname : undefined}
+        data-prerender-ready={
+          blog.slug === slug ? location.pathname : undefined
+        }
       >
         <div className="container">
           <div className="blog-content">
@@ -267,9 +269,9 @@ const BlogPage = () => {
               <div className="tripoFullBlogAuthorBoxContent">
                 <span className="tripoFullBlogWrittenBy">Written by</span>
 
-                <h3 className="tripoFullBlogAuthorBoxName">
+                <span className="tripoFullBlogAuthorBoxName">
                   {blog.authorName || "Admin"}
-                </h3>
+                </span>
 
                 {blog.instagramLink && (
                   <a
@@ -299,9 +301,9 @@ const BlogPage = () => {
 
               {blog.faqs?.length > 0 && (
                 <section className="tripoFullBlogFaqSection">
-                  <h2 className="tripoFullBlogFaqHeading">
+                  <p className="tripoFullBlogFaqHeading">
                     Frequently Asked Questions
-                  </h2>
+                  </p>
 
                   <div className="tripoFullBlogFaqList">
                     {[...blog.faqs]
@@ -359,9 +361,9 @@ const BlogPage = () => {
                 <div className="tripoFullBlogAuthorBoxContent">
                   <span className="tripoFullBlogWrittenBy">Written by</span>
 
-                  <h3 className="tripoFullBlogAuthorBoxName">
+                  <span className="tripoFullBlogAuthorBoxName">
                     {blog.authorName || "Admin"}
-                  </h3>
+                  </span>
 
                   {blog.authorBio && (
                     <p className="tripoFullBlogAuthorBoxBio">
@@ -384,7 +386,7 @@ const BlogPage = () => {
             </div>
             <div className="blog-right">
               <aside className="tripoLatestBlogsSidebar">
-                <h2 className="tripoLatestBlogsHeading">Latest Blogs</h2>
+                <span className="tripoLatestBlogsHeading">Latest Blogs</span>
 
                 <div className="tripoLatestBlogsList">
                   {latestBlogs.length > 0 ? (

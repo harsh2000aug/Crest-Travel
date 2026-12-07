@@ -379,6 +379,9 @@
   padding: 12px;
   cursor: pointer;
   border-bottom: 1px solid #eee;
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 .destination-item:last-child {
@@ -3858,5 +3861,39 @@ select.booking-input {
 
   .hotel-credit-applied-btn {
     padding: 0 14px;
+  }
+}
+
+.destination-item-icon svg {
+  width: 16px;
+  vertical-align: middle;
+}
+
+.destination-item-content {
+  font-size: 14px;
+}
+
+.hotel-searching {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px;
+  font-size: 13px;
+  color: #666;
+}
+
+.hotel-search-spinner {
+  width: 17px;
+  height: 17px;
+  border: 2px solid #ddd;
+  border-top-color: #0b2443;
+  border-radius: 50%;
+  animation: hotelSpin 0.7s linear infinite;
+}
+
+@keyframes hotelSpin {
+  to {
+    transform: rotate(360deg);
   }
 }

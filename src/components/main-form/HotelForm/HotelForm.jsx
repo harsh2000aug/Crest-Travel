@@ -12,13 +12,19 @@ import {
   ChildCountToStore,
   TotalRooms,
 } from "../../../atoms/userAtom";
-import { FaCalendarDays } from "react-icons/fa6";
+import {
+  FaCalendarDays,
+  FaPlane,
+  FaLocationDot,
+  FaHotel,
+} from "react-icons/fa6";
+import { Plane, MapPin, Hotel } from "lucide-react";
 const HotelForm = () => {
   const [showPopup, setShowPopup] = useState(false);
   const [adults, setAdults] = useState(1);
   const [children, setChildren] = useState(0);
   const [childrenAges, setChildrenAges] = useState([]);
-
+  const [hotelLoading, setHotelLoading] = useState(false);
   const [rooms, setRooms] = useState([]);
   const [hotelResults, setHotelResults] = useState([]);
   const [showDropdown, setShowDropdown] = useState(false);
@@ -93,6 +99,7 @@ const HotelForm = () => {
     setValue("destination", hotel.fullName);
     setShowDropdown(false);
   };
+
   const onSubmit = (data) => {
     const [checkIn, checkOut] = data.dateRange;
 
@@ -159,34 +166,41 @@ const HotelForm = () => {
     localStorage.setItem("adultCountToStore", totalAdults);
     localStorage.setItem("childCountToStore", totalChildren);
   };
-  console.log("hoja", roomCountToStore);
+
   const handleDestinationChange = async (e) => {
     const query = e.target.value;
 
     clearTimeout(debounceRef.current);
 
-    debounceRef.current = setTimeout(async () => {
-      if (!query.trim()) {
-        setHotelResults([]);
-        setShowDropdown(false);
-        return;
-      }
+    if (!query.trim()) {
+      setHotelResults([]);
+      setShowDropdown(false);
+      setHotelLoading(false);
+      return;
+    }
 
+    // Open dropdown and show loader immediately
+    setHotelLoading(true);
+    setShowDropdown(true);
+
+    debounceRef.current = setTimeout(async () => {
       try {
         const res = await newHotelGet({
           body: {
-            term: query,
-            // term: "destination",
+            term: query.trim(),
           },
         });
 
         setHotelResults(res?.data?.locations?.result || []);
-        setShowDropdown(true);
       } catch (error) {
         console.log(error);
+        setHotelResults([]);
+      } finally {
+        setHotelLoading(false);
       }
     }, 500);
   };
+
   const handleAddChild = () => {
     setChildren((prev) => prev + 1);
     setChildrenAges((prev) => [...prev, ""]);
@@ -205,6 +219,22 @@ const HotelForm = () => {
       updated[index] = age;
       return updated;
     });
+  };
+
+  const getLocationIcon = (type) => {
+    switch (type?.toLowerCase()) {
+      case "airport":
+        return <Plane className="destination-icon airport-icon" />;
+
+      case "city":
+        return <MapPin className="destination-icon city-icon" />;
+
+      case "hotel":
+        return <Hotel className="destination-icon hotel-icon" />;
+
+      default:
+        return <MapPin className="destination-icon" />;
+    }
   };
 
   return (
@@ -229,29 +259,36 @@ const HotelForm = () => {
           <span className="error">{errors.destination.message}</span>
         )}
 
-        {showDropdown && hotelResults.length > 0 && (
+        {showDropdown && (
           <div className="destination-dropdown">
-            {hotelResults.map((item) => (
-              <div
-                key={item.id}
-                className="destination-item"
-                onClick={() => {
-                  setValue("destination", item.fullName);
-                  setSelectedDestination(item);
-                  setShowDropdown(false);
-                  handleSelectHotel(item);
-                }}
-              >
-                <strong
-                  style={{
-                    marginBottom: "10px",
+            {hotelLoading && (
+              <div className="hotel-searching">
+                Searching...
+                <span className="hotel-search-spinner"></span>
+              </div>
+            )}
+            {!hotelLoading &&
+              hotelResults.map((item) => (
+                <div
+                  key={item.id}
+                  className="destination-item"
+                  onClick={() => {
+                    setValue("destination", item.fullName);
+                    setSelectedDestination(item);
+                    setShowDropdown(false);
+                    handleSelectHotel(item);
                   }}
                 >
-                  {item.fullName}
-                </strong>
-                <div>{item.country}</div>
-              </div>
-            ))}
+                  <div className="destination-item-icon">
+                    {getLocationIcon(item.type)}
+                  </div>
+
+                  <div className="destination-item-content">
+                    <strong>{item.name}</strong>
+                    {/* <span>{item.fullName}</span> */}
+                  </div>
+                </div>
+              ))}
           </div>
         )}
       </div>

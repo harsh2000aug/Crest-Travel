@@ -644,11 +644,13 @@ header {
   flex: 1;
 }
 
-.luxFooter__column h4 {
+.luxFooter__column span {
   color: #d4a64a;
   font-size: 14px;
   letter-spacing: 2px;
   margin-bottom: 25px;
+  display: inline-block;
+  font-weight: 600;
 }
 
 .luxFooter__column a {

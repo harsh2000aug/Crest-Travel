@@ -69,13 +69,13 @@ const Footer = () => {
           </p>
         </div>
         <div className="luxFooter__column">
-          <h4>COMPANY</h4>
+          <span>COMPANY</span>
           <Link to="/about-us">About Us</Link>
           <Link to="/join-now">Membership</Link>
           <Link to="/blogs">Blogs</Link>
         </div>
         <div className="luxFooter__column">
-          <h4>LEGAL</h4>
+          <span>LEGAL</span>
           <Link
             to="/terms-and-conditions"
             state={{ previousPage: location.pathname }}
@@ -97,7 +97,7 @@ const Footer = () => {
         </div>
 
         <div className="luxFooter__column">
-          <h4>CONTACT</h4>
+          <span>CONTACT</span>
 
           <a href={`mailto:${mailAndPhone?.email || ""}`}>
             {mailAndPhone?.email}

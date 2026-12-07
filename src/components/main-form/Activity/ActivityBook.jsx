@@ -910,35 +910,57 @@ const ActivityBook = () => {
                                 name={`travelers.${index}.birthDate`}
                                 rules={{
                                   required: "Birth date is required",
-                                  validate: (value) =>
-                                    validateBirthDate(value, traveler.type),
+                                  validate: (value) => {
+                                    if (!value) return "Birth date is required";
+
+                                    const date = new Date(`${value}T00:00:00`);
+
+                                    if (isNaN(date.getTime())) {
+                                      return "Please enter a valid date";
+                                    }
+
+                                    return validateBirthDate(
+                                      value,
+                                      traveler.type,
+                                    );
+                                  },
                                 }}
                                 render={({ field }) => (
                                   <DatePicker
                                     selected={
                                       field.value
-                                        ? new Date(`${field.value}T00:00:00`)
+                                        ? (() => {
+                                            const [year, month, day] =
+                                              field.value.split("-");
+                                            return new Date(
+                                              Number(year),
+                                              Number(month) - 1,
+                                              Number(day),
+                                            );
+                                          })()
                                         : null
                                     }
                                     onChange={(date) => {
-                                      if (!date) {
+                                      if (!date || isNaN(date.getTime())) {
                                         field.onChange("");
                                         return;
                                       }
 
                                       const year = date.getFullYear();
-
                                       const month = String(
                                         date.getMonth() + 1,
                                       ).padStart(2, "0");
-
                                       const day = String(
                                         date.getDate(),
                                       ).padStart(2, "0");
 
                                       field.onChange(`${year}-${month}-${day}`);
                                     }}
+                                    onChangeRaw={(event) => {
+                                      if (!event?.target?.value) return;
+                                    }}
                                     dateFormat="dd/MM/yyyy"
+                                    strictParsing
                                     placeholderText="DD/MM/YYYY"
                                     maxDate={new Date()}
                                     showMonthDropdown
