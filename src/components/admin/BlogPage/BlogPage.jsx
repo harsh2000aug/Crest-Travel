@@ -411,9 +411,9 @@ const BlogPage = () => {
                         )}
 
                         <div className="tripoLatestBlogInfo">
-                          <h3 className="tripoLatestBlogTitle">
+                          <span className="tripoLatestBlogTitle">
                             {latestBlog.title}
-                          </h3>
+                          </span>
 
                           <div className="tripoLatestBlogDate">
                             {formatDate(latestBlog.createdAt)}

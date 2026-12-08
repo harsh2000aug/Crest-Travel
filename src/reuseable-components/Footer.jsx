@@ -40,33 +40,6 @@ const Footer = () => {
             opportunities. Explore our membership plans and discover the
             benefits available with Signature, Elite and Prestige.
           </p>
-          <Link to="https://www.facebook.com/cresttravelclub/" target="_blank">
-            <FaFacebookF />
-          </Link>
-          <Link to="https://www.instagram.com/cresttravelclub/" target="_blank">
-            <FaInstagram />
-          </Link>
-          <Link to="https://www.pinterest.com/cresttravelclub/" target="_blank">
-            <FaPinterestP />
-          </Link>
-          <Link to="https://www.youtube.com/@CrestTravelClub" target="_blank">
-            <FaYoutube />
-          </Link>
-          <Link
-            to="https://www.linkedin.com/company/crest-travel-club/"
-            target="_blank"
-          >
-            <FaLinkedinIn />
-          </Link>
-          <Link to="https://x.com/cresttravelclub" target="_blank">
-            <FaXTwitter />
-          </Link>
-          <Link to="https://www.tiktok.com/@cresttravelclub" target="_blank">
-            <FaTiktok />
-          </Link>
-          <p className="luxFooter__copyright">
-            © 2026 Crest Travel Club. All rights reserved.
-          </p>
         </div>
         <div className="luxFooter__column">
           <span>COMPANY</span>
@@ -134,6 +107,35 @@ const Footer = () => {
             {mailAndPhone?.address?.line1} <br /> {mailAndPhone?.address?.city}{" "}
             {mailAndPhone?.address?.postalCode}
           </a>
+        </div>
+      </div>
+      <div className="luxFooter_copyright">
+        <p>© 2026 Crest Travel Club. All rights reserved.</p>
+        <div className="luxFooter_social">
+          <Link to="https://www.facebook.com/cresttravelclub/" target="_blank">
+            <FaFacebookF />
+          </Link>
+          <Link to="https://www.instagram.com/cresttravelclub/" target="_blank">
+            <FaInstagram />
+          </Link>
+          <Link to="https://www.pinterest.com/cresttravelclub/" target="_blank">
+            <FaPinterestP />
+          </Link>
+          <Link to="https://www.youtube.com/@CrestTravelClub" target="_blank">
+            <FaYoutube />
+          </Link>
+          <Link
+            to="https://www.linkedin.com/company/crest-travel-club/"
+            target="_blank"
+          >
+            <FaLinkedinIn />
+          </Link>
+          <Link to="https://x.com/cresttravelclub" target="_blank">
+            <FaXTwitter />
+          </Link>
+          <Link to="https://www.tiktok.com/@cresttravelclub" target="_blank">
+            <FaTiktok />
+          </Link>
         </div>
       </div>
     </footer>

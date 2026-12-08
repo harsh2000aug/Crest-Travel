@@ -1,4 +1,10 @@
 import React, { useEffect, useState } from "react";
+import {
+  isPossiblePhoneNumber,
+  getExampleNumber,
+  parsePhoneNumberFromString,
+} from "libphonenumber-js";
+import examples from "libphonenumber-js/examples.mobile.json";
 import Header from "../../reuseable-components/Header";
 import Footer from "../../reuseable-components/Footer";
 import "./Checkout.css";
@@ -23,9 +29,14 @@ const loadStateData = () => {
       .then((states) => {
         if (!Array.isArray(states)) throw new Error("Invalid state data");
         return {
-          getStatesOfCountry: (code) => code ? states
-            .filter((state) => state.countryCode === code)
-            .sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0) : [],
+          getStatesOfCountry: (code) =>
+            code
+              ? states
+                  .filter((state) => state.countryCode === code)
+                  .sort((a, b) =>
+                    a.name < b.name ? -1 : a.name > b.name ? 1 : 0,
+                  )
+              : [],
         };
       })
       .catch((error) => {
@@ -41,6 +52,10 @@ const Checkout = () => {
 
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [couponCode, setCouponCode] = useState("");
+  const [couponLoading, setCouponLoading] = useState(false);
+  const [couponData, setCouponData] = useState(null);
+  const [couponError, setCouponError] = useState("");
   const membership = location.state || {
     membershipId: "",
     membershipName: "",
@@ -52,6 +67,7 @@ const Checkout = () => {
     handleSubmit,
     watch,
     control,
+    trigger,
     formState: { errors },
   } = useForm({
     mode: "onTouched",
@@ -59,6 +75,7 @@ const Checkout = () => {
   });
 
   const selectedCountry = watch("country");
+  const selectedPhoneCountry = watch("phoneCountry") || "US";
   const [stateLibrary, setStateLibrary] = useState(null);
   const [stateLoadError, setStateLoadError] = useState(false);
   const [stateLoadAttempt, setStateLoadAttempt] = useState(0);
@@ -67,12 +84,16 @@ const Checkout = () => {
     if (!selectedCountry || stateLibrary) return;
     let cancelled = false;
     setStateLoadError(false);
-    loadStateData().then((library) => {
-      if (!cancelled) setStateLibrary(() => library);
-    }).catch(() => {
-      if (!cancelled) setStateLoadError(true);
-    });
-    return () => { cancelled = true; };
+    loadStateData()
+      .then((library) => {
+        if (!cancelled) setStateLibrary(() => library);
+      })
+      .catch(() => {
+        if (!cancelled) setStateLoadError(true);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [selectedCountry, stateLibrary, stateLoadAttempt]);
 
   const handleCheckout = async (formData) => {
@@ -83,11 +104,18 @@ const Checkout = () => {
         ? formData.dateOfBirth.toISOString().split("T")[0]
         : "";
 
+      const phoneCountry = Country.getCountryByCode(
+        formData.phoneCountry || "IN",
+      );
+
+      const phoneCode = phoneCountry?.phonecode || "";
+
       const payload = {
         firstName: formData.firstName,
         lastName: formData.lastName,
         email: formData.email,
         phone: formData.phone,
+        phoneCode: `+${phoneCode}`,
         password: formData.password || "",
         gender: formData.gender,
         dateOfBirth: formattedDateOfBirth,
@@ -137,6 +165,34 @@ const Checkout = () => {
         throw new Error("Order ID or Order Key not received from server");
       }
 
+      // APPLY COUPON TO CREATED ORDER
+      if (couponData?.success && couponData?.data?.couponCode) {
+        const applyCouponResponse = await fetch(
+          "https://backendcms.cresttravelclub.com/?rest_route=/crest-coupons/v1/apply-to-order",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              orderId: orderId,
+              orderKey: orderKey,
+              couponCode: couponData.data.couponCode,
+            }),
+          },
+        );
+
+        const applyCouponData = await applyCouponResponse.json();
+
+        console.log("Apply Coupon To Order Response:", applyCouponData);
+
+        if (!applyCouponResponse.ok || applyCouponData?.success === false) {
+          throw new Error(
+            applyCouponData?.message || "Failed to apply coupon to order",
+          );
+        }
+      }
+
       // Save payment/order information before leaving your website
       localStorage.setItem("membershipOrderId", String(orderId));
       localStorage.setItem("membershipOrderKey", orderKey);
@@ -157,6 +213,80 @@ const Checkout = () => {
       );
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleApplyCoupon = async () => {
+    if (!couponCode.trim()) {
+      toast.error("Please enter a coupon code");
+      return;
+    }
+
+    const email = watch("email");
+
+    if (!email) {
+      toast.error("Please enter your email address");
+      return;
+    }
+
+    try {
+      setCouponLoading(true);
+      setCouponError("");
+      setCouponData(null);
+
+      const response = await fetch(
+        "https://backendcms.cresttravelclub.com/?rest_route=/crest-coupons/v1/validate",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            productId: Number(membership.membershipId || 123),
+            couponCode: couponCode.trim(),
+            email: email,
+          }),
+        },
+      );
+
+      const data = await response.json();
+
+      console.log("Coupon Validation Response:", data);
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Invalid coupon code");
+      }
+
+      setCouponData(data);
+
+      toast.success("Coupon applied successfully!");
+    } catch (error) {
+      console.error("Coupon Error:", error);
+      setCouponError(error.message);
+      toast.error(error.message);
+    } finally {
+      setCouponLoading(false);
+    }
+  };
+
+  const handleRemoveCoupon = () => {
+    setCouponCode("");
+    setCouponData(null);
+    setCouponError("");
+    toast.info("Coupon removed successfully");
+  };
+
+  const getPhoneMaxLength = (countryCode) => {
+    try {
+      const example = getExampleNumber(countryCode, examples);
+
+      if (example) {
+        return example.nationalNumber.length;
+      }
+
+      return 15;
+    } catch {
+      return 15;
     }
   };
 
@@ -387,16 +517,12 @@ const Checkout = () => {
                       <select
                         disabled={isLoggedIn}
                         className="country-code"
-                        defaultValue="91"
-                        {...register("phoneCode")}
+                        defaultValue="IN"
+                        {...register("phoneCountry")}
                       >
                         {Country.getAllCountries().map((country) => (
-                          <option
-                            key={country.isoCode}
-                            value={country.phonecode}
-                          >
-                            {country.flag} {country.name} (+
-                            {country.phonecode})
+                          <option key={country.isoCode} value={country.isoCode}>
+                            {country.flag} {country.name} (+{country.phonecode})
                           </option>
                         ))}
                       </select>
@@ -405,11 +531,37 @@ const Checkout = () => {
                         type="text"
                         readOnly={isLoggedIn}
                         placeholder="Phone Number"
-                        maxLength={15}
+                        inputMode="numeric"
+                        maxLength={getPhoneMaxLength(selectedPhoneCountry)}
                         {...register("phone", {
                           required: "Phone number is required",
+
+                          validate: (value) => {
+                            if (!value) return true;
+
+                            if (!/^\d+$/.test(value)) {
+                              return "Only digits are allowed";
+                            }
+
+                            if (
+                              !isPossiblePhoneNumber(
+                                value,
+                                selectedPhoneCountry,
+                              )
+                            ) {
+                              return "Please enter a valid phone number";
+                            }
+
+                            return true;
+                          },
+
                           onChange: (e) => {
-                            e.target.value = e.target.value.replace(/\D/g, "");
+                            e.target.value = e.target.value
+                              .replace(/\D/g, "")
+                              .slice(
+                                0,
+                                getPhoneMaxLength(selectedPhoneCountry),
+                              );
                           },
                         })}
                       />
@@ -420,19 +572,51 @@ const Checkout = () => {
                 </div>
 
                 {/* PROMO CODE */}
-                {/* <div className="itc-card">
+                <div className="itc-card">
                   <h3>Promo Code</h3>
 
                   <div className="itc-coupon-row">
                     <input
                       type="text"
                       placeholder="Enter Coupon Code"
-                      {...register("promoCode")}
+                      value={couponCode}
+                      disabled={couponData?.success}
+                      onChange={(e) => {
+                        setCouponCode(e.target.value);
+                        setCouponError("");
+                      }}
                     />
 
-                    <button type="button">Apply</button>
+                    <button
+                      type="button"
+                      className={
+                        couponData?.success
+                          ? "itc-coupon-remove-btn"
+                          : "itc-coupon-apply-btn"
+                      }
+                      onClick={
+                        couponData?.success
+                          ? handleRemoveCoupon
+                          : handleApplyCoupon
+                      }
+                      disabled={couponLoading}
+                    >
+                      {couponLoading
+                        ? "Applying..."
+                        : couponData?.success
+                          ? "Remove"
+                          : "Apply"}
+                    </button>
                   </div>
-                </div> */}
+
+                  {couponError && <p className="itc-error">{couponError}</p>}
+
+                  {couponData?.success && (
+                    <p className="coupon-success">
+                      Coupon {couponCode} applied successfully!
+                    </p>
+                  )}
+                </div>
 
                 {/* BILLING ADDRESS */}
                 <div className="itc-card">
@@ -487,7 +671,9 @@ const Checkout = () => {
                       <label>Country</label>
 
                       <select
-                        onFocus={() => { void loadStateData().catch(() => {}); }}
+                        onFocus={() => {
+                          void loadStateData().catch(() => {});
+                        }}
                         {...register("country", {
                           required: "Country is required",
                         })}
@@ -513,22 +699,34 @@ const Checkout = () => {
                         })}
                         disabled={!selectedCountry || !stateLibrary}
                       >
-                        <option value="">{selectedCountry && !stateLibrary && !stateLoadError ? "Loading states..." : "Select State"}</option>
+                        <option value="">
+                          {selectedCountry && !stateLibrary && !stateLoadError
+                            ? "Loading states..."
+                            : "Select State"}
+                        </option>
 
                         {selectedCountry &&
-                          (stateLibrary?.getStatesOfCountry(selectedCountry) || []).map(
-                            (state) => (
-                              <option key={state.isoCode} value={state.name}>
-                                {state.name}
-                              </option>
-                            ),
-                          )}
+                          (
+                            stateLibrary?.getStatesOfCountry(selectedCountry) ||
+                            []
+                          ).map((state) => (
+                            <option key={state.isoCode} value={state.name}>
+                              {state.name}
+                            </option>
+                          ))}
                       </select>
 
                       {stateLoadError && selectedCountry && (
                         <p role="alert">
                           Unable to load states.{" "}
-                          <button type="button" onClick={() => setStateLoadAttempt((attempt) => attempt + 1)}>Retry</button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setStateLoadAttempt((attempt) => attempt + 1)
+                            }
+                          >
+                            Retry
+                          </button>
                         </p>
                       )}
                       {errors.state && <p>{errors.state.message}</p>}
@@ -539,13 +737,55 @@ const Checkout = () => {
             </form>
 
             {/* SUMMARY */}
+
             <div className="itc-summary-section">
               <div className="itc-summary-card">
                 <h2>{membership.membershipName}</h2>
 
                 <div className="itc-price">
-                  <span>${membership.price}</span>/month
+                  <span>
+                    $
+                    {couponData?.success
+                      ? Number(couponData.data.total).toFixed(2)
+                      : Number(membership.price).toFixed(2)}
+                  </span>
+                  /month
+                  {couponData?.success && (
+                    <span className="itc-original-price">
+                      ${Number(couponData.data.subtotal).toFixed(2)}
+                    </span>
+                  )}
                 </div>
+
+                {couponData?.success && (
+                  <div className="itc-coupon-summary">
+                    <div className="itc-coupon-applied">
+                      <span>Coupon Applied</span>
+                      <strong>{couponData.data.couponCode}</strong>
+                    </div>
+
+                    <div className="itc-coupon-price-row">
+                      <span>Subtotal</span>
+                      <span>
+                        ${Number(couponData.data.subtotal).toFixed(2)}
+                      </span>
+                    </div>
+
+                    <div className="itc-coupon-price-row discount">
+                      <span>Discount</span>
+                      <span>
+                        -${Number(couponData.data.discount).toFixed(2)}
+                      </span>
+                    </div>
+
+                    {/* <div className="itc-coupon-price-row total">
+                      <strong>Total</strong>
+                      <strong>
+                        ${Number(couponData.data.total).toFixed(2)}
+                      </strong>
+                    </div> */}
+                  </div>
+                )}
 
                 <div className="itc-summary-terms">
                   <label className="itc-checkbox">

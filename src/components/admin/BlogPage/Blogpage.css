@@ -1061,7 +1061,7 @@
   line-height: 1.4;
   font-weight: 600;
   color: #1f2937;
-  display: -webkit-box;
+  display: block;
   overflow: hidden;
 }
 

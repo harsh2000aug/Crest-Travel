@@ -17,6 +17,7 @@
     "country-state-city": "^3.2.1",
     "jotai": "^2.20.2",
     "leaflet": "^1.9.4",
+    "libphonenumber-js": "^1.13.18",
     "lucide-react": "^1.21.0",
     "querystring": "^0.2.1",
     "react": "^19.2.7",
