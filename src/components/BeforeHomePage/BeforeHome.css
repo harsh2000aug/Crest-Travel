@@ -320,7 +320,7 @@
 }
 
 .crest-member-item p {
-  color: #222;
+  color: #555;
   font-size: 16px;
   font-weight: 500;
   margin: 0;
@@ -1027,7 +1027,7 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
-  margin-bottom: 5px;
+  margin-bottom: 15px;
 }
 
 .mp-feature-list li {

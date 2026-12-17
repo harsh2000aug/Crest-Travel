@@ -401,7 +401,7 @@
   }
 }
 .vacationFilters {
-  position: relative;
+  /* position: relative; */
   z-index: 1500;
   display: flex;
   align-items: stretch;
@@ -479,8 +479,7 @@
   border-color: #0b2443;
 }
 
-.vacationFilters__filterButton--active
-  > svg:last-child {
+.vacationFilters__filterButton--active > svg:last-child {
   transform: rotate(180deg);
 }
 
@@ -499,8 +498,7 @@
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
 }
 
-.vacationFilters__dropdownWrapper--price
-  .vacationFilters__menu {
+.vacationFilters__dropdownWrapper--price .vacationFilters__menu {
   right: 0;
   left: auto;
 }

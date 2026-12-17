@@ -28,8 +28,6 @@ const Benefits = () => {
         const benefits = response?.benefits || [];
 
         setCrestBenefitsData(benefits);
-
-        console.log("Relations:", relations);
       } catch (error) {
         console.error("Error fetching crest benefits:", error);
       } finally {

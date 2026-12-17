@@ -223,7 +223,10 @@ const ActivityForm = () => {
           {showDropdown && (
             <div className="tripSearch__locationDropdown">
               {loadingLocations ? (
-                <div className="tripSearch__dropdownMessage">Searching...</div>
+                <div className="hotel-searching">
+                  Searching...
+                  <span className="hotel-search-spinner"></span>
+                </div>
               ) : locations.length > 0 ? (
                 locations.map((location, index) => (
                   <button

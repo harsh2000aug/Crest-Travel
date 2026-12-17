@@ -425,6 +425,7 @@ const HeaderInner = () => {
                   type="password"
                   placeholder="Enter new password"
                   value={newPassword}
+                  minLength={6}
                   onChange={(e) => setNewPassword(e.target.value)}
                 />
               </div>
@@ -437,6 +438,7 @@ const HeaderInner = () => {
                   type="password"
                   placeholder="Confirm new password"
                   value={confirmPassword}
+                  minLength={6}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                 />
               </div>

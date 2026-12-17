@@ -235,7 +235,9 @@ const BlogPage = () => {
 
       <main
         className="tripoFullBlogPage"
-        data-prerender-ready={blog.slug === slug ? location.pathname : undefined}
+        data-prerender-ready={
+          blog.slug === slug ? location.pathname : undefined
+        }
       >
         <div className="container">
           <div className="blog-content">
@@ -299,9 +301,9 @@ const BlogPage = () => {
 
               {blog.faqs?.length > 0 && (
                 <section className="tripoFullBlogFaqSection">
-                  <h2 className="tripoFullBlogFaqHeading">
+                  <p className="tripoFullBlogFaqHeading">
                     Frequently Asked Questions
-                  </h2>
+                  </p>
 
                   <div className="tripoFullBlogFaqList">
                     {[...blog.faqs]
@@ -409,9 +411,9 @@ const BlogPage = () => {
                         )}
 
                         <div className="tripoLatestBlogInfo">
-                          <h3 className="tripoLatestBlogTitle">
+                          <span className="tripoLatestBlogTitle">
                             {latestBlog.title}
-                          </h3>
+                          </span>
 
                           <div className="tripoLatestBlogDate">
                             {formatDate(latestBlog.createdAt)}
