@@ -23,14 +23,16 @@ const MainForm = () => {
   const categories = [
     {
       id: 1,
-      label: "Flights",
-      icon: LuPlane,
-    },
-    {
-      id: 2,
       label: "Hotels",
       icon: LuHotel,
     },
+
+    {
+      id: 2,
+      label: "Flights",
+      icon: LuPlane,
+    },
+
     {
       id: 3,
       label: "Car Rental",
@@ -67,10 +69,10 @@ const MainForm = () => {
   const renderForm = () => {
     switch (activeTab) {
       case 1:
-        return <FlightForm />;
+        return <HotelForm />;
 
       case 2:
-        return <HotelForm />;
+        return <FlightForm />;
 
       case 3:
         return <CarForm />;
@@ -108,7 +110,9 @@ const MainForm = () => {
                       className={`tab-item ${
                         activeTab === item.id ? "active" : ""
                       }`}
-                      onClick={() => startTransition(() => setActiveTab(item.id))}
+                      onClick={() =>
+                        startTransition(() => setActiveTab(item.id))
+                      }
                     >
                       <div className="icon-box">
                         <Icon size={24} />
@@ -124,9 +128,7 @@ const MainForm = () => {
                 })}
               </div>
               <div className="tab-content">
-                <Suspense fallback={null}>
-                  {renderForm()}
-                </Suspense>
+                <Suspense fallback={null}>{renderForm()}</Suspense>
               </div>
             </section>
           </div>

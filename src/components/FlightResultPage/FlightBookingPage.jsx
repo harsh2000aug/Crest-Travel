@@ -416,9 +416,14 @@ function PassengerForm({ passenger, index, register, control, errors }) {
               placeholder="Enter first name"
               {...register(`passengers.${index}.firstName`, {
                 required: "First name is required",
-
                 validate: (value) =>
                   value.trim() !== "" || "First name is required",
+                onChange: (e) => {
+                  e.target.value = e.target.value.replace(
+                    /[^A-Za-zÀ-ÿ\s'-]/g,
+                    "",
+                  );
+                },
               })}
             />
 
@@ -437,7 +442,14 @@ function PassengerForm({ passenger, index, register, control, errors }) {
             <input
               type="text"
               placeholder="Enter middle name"
-              {...register(`passengers.${index}.middleName`)}
+              {...register(`passengers.${index}.middleName`, {
+                onChange: (e) => {
+                  e.target.value = e.target.value.replace(
+                    /[^A-Za-zÀ-ÿ\s'-]/g,
+                    "",
+                  );
+                },
+              })}
             />
           </div>
 
@@ -453,9 +465,14 @@ function PassengerForm({ passenger, index, register, control, errors }) {
               placeholder="Enter last name"
               {...register(`passengers.${index}.lastName`, {
                 required: "Last name is required",
-
                 validate: (value) =>
                   value.trim() !== "" || "Last name is required",
+                onChange: (e) => {
+                  e.target.value = e.target.value.replace(
+                    /[^A-Za-zÀ-ÿ\s'-]/g,
+                    "",
+                  );
+                },
               })}
             />
 
@@ -1273,9 +1290,14 @@ function CardDetails({ register, errors }) {
             placeholder="Name on card"
             {...register("card.cardHolderName", {
               required: "Card holder name is required",
-
               validate: (value) =>
                 value.trim() !== "" || "Card holder name is required",
+              onChange: (e) => {
+                e.target.value = e.target.value.replace(
+                  /[^A-Za-zÀ-ÿ\s'-]/g,
+                  "",
+                );
+              },
             })}
           />
 
@@ -1347,22 +1369,11 @@ function CardDetails({ register, errors }) {
             placeholder="MM/YY"
             {...register("card.expiry", {
               required: "Expiry date is required",
-
               validate: validateCardExpiry,
-
               onChange: (e) => {
                 let value = e.target.value.replace(/\D/g, "");
 
-                /*
-                 * MMYY only.
-                 */
-
                 value = value.slice(0, 4);
-
-                /*
-                 * Add slash:
-                 * MM/YY
-                 */
 
                 if (value.length >= 3) {
                   value = `${value.slice(0, 2)}/${value.slice(2)}`;
@@ -2250,8 +2261,8 @@ export default function FlightBookingPage() {
         email: "",
       },
     },
-
-    mode: "onSubmit",
+    mode: "onChange",
+    reValidateMode: "onChange",
   });
 
   /* =======================================================

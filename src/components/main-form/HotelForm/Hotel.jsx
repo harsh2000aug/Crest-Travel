@@ -47,10 +47,10 @@ const loadStateData = () => {
           getStatesOfCountry: (code) =>
             code
               ? states
-                  .filter((state) => state.countryCode === code)
-                  .sort((a, b) =>
-                    a.name < b.name ? -1 : a.name > b.name ? 1 : 0,
-                  )
+                .filter((state) => state.countryCode === code)
+                .sort((a, b) =>
+                  a.name < b.name ? -1 : a.name > b.name ? 1 : 0,
+                )
               : [],
         };
       })
@@ -179,6 +179,7 @@ const Hotel = () => {
     control,
     formState: { errors },
   } = useForm({
+    mode: "onChange",
     defaultValues: {
       title: "Mr",
       firstName: "",
@@ -634,8 +635,8 @@ const Hotel = () => {
 
       setBookingErrorMessage(
         error?.response?.data?.message ||
-          error?.message ||
-          "Your booking could not be completed.",
+        error?.message ||
+        "Your booking could not be completed.",
       );
 
       setShowBookingErrorPopup(true);
@@ -907,7 +908,7 @@ const Hotel = () => {
 
             setBookingErrorMessage(
               bookingResponse?.message ||
-                "Your booking could not be completed.",
+              "Your booking could not be completed.",
             );
 
             setShowBookingErrorPopup(true);
@@ -941,8 +942,8 @@ const Hotel = () => {
 
           setBookingErrorMessage(
             error?.response?.data?.message ||
-              error?.message ||
-              "Your booking could not be completed.",
+            error?.message ||
+            "Your booking could not be completed.",
           );
 
           setShowBookingErrorPopup(true);
@@ -955,6 +956,7 @@ const Hotel = () => {
     }
   }, []);
 
+
   const handleExpiryChange = (e) => {
     let value = e.target.value.replace(/\D/g, "");
 
@@ -962,8 +964,15 @@ const Hotel = () => {
       value = value.substring(0, 2) + "/" + value.substring(2, 4);
     }
 
-    setValue("expiryDate", value);
+    e.target.value = value;
+
+    setValue("expiryDate", value, {
+      shouldValidate: true,
+      shouldDirty: true,
+      shouldTouch: true,
+    });
   };
+
 
   useEffect(() => {
     try {
@@ -1240,7 +1249,14 @@ const Hotel = () => {
                           placeholder="First Name"
                           {...register("firstName", {
                             required: "First name is required",
+                            pattern: {
+                              value: /^[A-Za-z\s]+$/,
+                              message: "Only letters and spaces are allowed",
+                            },
                           })}
+                          onChange={(e) => {
+                            e.target.value = e.target.value.replace(/[^A-Za-z\s]/g, "");
+                          }}
                         />
 
                         {errors.firstName && (
@@ -1263,7 +1279,14 @@ const Hotel = () => {
                           placeholder="Last Name"
                           {...register("lastName", {
                             required: "Last name is required",
+                            pattern: {
+                              value: /^[A-Za-z\s]+$/,
+                              message: "Only letters and spaces are allowed",
+                            },
                           })}
+                          onChange={(e) => {
+                            e.target.value = e.target.value.replace(/[^A-Za-z\s]/g, "");
+                          }}
                         />
 
                         {errors.lastName && (
@@ -1331,12 +1354,12 @@ const Hotel = () => {
                   </form>
                   {!allGuestsInfoRequired &&
                     travellerFields.length <
-                      Math.max(
-                        Number(totalAdults || 0) +
-                          Number(totalChildren || 0) -
-                          1,
-                        0,
-                      ) && (
+                    Math.max(
+                      Number(totalAdults || 0) +
+                      Number(totalChildren || 0) -
+                      1,
+                      0,
+                    ) && (
                       <button
                         type="button"
                         className="add-traveller-btn"
@@ -1403,7 +1426,14 @@ const Hotel = () => {
                           placeholder="First Name"
                           {...register(`travellers.${index}.firstName`, {
                             required: "First name is required",
+                            pattern: {
+                              value: /^[A-Za-z\s]+$/,
+                              message: "Only letters and spaces are allowed",
+                            },
                           })}
+                          onChange={(e) => {
+                            e.target.value = e.target.value.replace(/[^A-Za-z\s]/g, "");
+                          }}
                         />
 
                         {errors.travellers?.[index]?.firstName && (
@@ -1423,7 +1453,14 @@ const Hotel = () => {
                           placeholder="Last Name"
                           {...register(`travellers.${index}.lastName`, {
                             required: "Last name is required",
+                            pattern: {
+                              value: /^[A-Za-z\s]+$/,
+                              message: "Only letters and spaces are allowed",
+                            },
                           })}
+                          onChange={(e) => {
+                            e.target.value = e.target.value.replace(/[^A-Za-z\s]/g, "");
+                          }}
                         />
 
                         {errors.travellers?.[index]?.lastName && (
@@ -1630,7 +1667,7 @@ const Hotel = () => {
                       <select
                         className="booking-input"
                         onFocus={() => {
-                          void loadStateData().catch(() => {});
+                          void loadStateData().catch(() => { });
                         }}
                         {...register("country", {
                           required: "Country is required",
@@ -1842,11 +1879,31 @@ const Hotel = () => {
                         maxLength={5}
                         {...register("expiryDate", {
                           required: "Expiry Date is required",
-
                           pattern: {
                             value: /^(0[1-9]|1[0-2])\/\d{2}$/,
-
                             message: "Use MM/YY format",
+                          },
+                          validate: (value) => {
+                            if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(value)) {
+                              return true;
+                            }
+
+                            const [month, year] = value.split("/");
+                            const expiryMonth = Number(month);
+                            const expiryYear = 2000 + Number(year);
+
+                            const today = new Date();
+                            const currentMonth = today.getMonth() + 1;
+                            const currentYear = today.getFullYear();
+
+                            if (
+                              expiryYear < currentYear ||
+                              (expiryYear === currentYear && expiryMonth < currentMonth)
+                            ) {
+                              return "Card has expired. Please enter a valid expiry date";
+                            }
+
+                            return true;
                           },
                         })}
                         onChange={handleExpiryChange}
@@ -1873,17 +1930,22 @@ const Hotel = () => {
                         maxLength={4}
                         {...register("cvv", {
                           required: "CVV is required",
-
+                          pattern: {
+                            value: /^\d{3,4}$/,
+                            message: "CVV must contain only numbers",
+                          },
                           minLength: {
                             value: 3,
                             message: "Invalid CVV",
                           },
-
                           maxLength: {
                             value: 4,
                             message: "Invalid CVV",
                           },
                         })}
+                        onChange={(e) => {
+                          e.target.value = e.target.value.replace(/\D/g, "");
+                        }}
                       />
 
                       {errors.cvv && (
@@ -2122,7 +2184,7 @@ const Hotel = () => {
                     {totalNumberofRooms} Room ×{" "}
                     {Math.ceil(
                       (new Date(checkOut) - new Date(checkIn)) /
-                        (1000 * 60 * 60 * 24),
+                      (1000 * 60 * 60 * 24),
                     )}{" "}
                     Nights
                   </span>
