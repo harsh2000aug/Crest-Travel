@@ -487,24 +487,24 @@ const CarBook = () => {
           name: car?.name || car?.vehicleName || "",
           our_price: Number(
             car?.our_price ??
-              car?.ourPrice ??
-              response?.our_price ??
-              response?.ourPrice ??
-              0,
+            car?.ourPrice ??
+            response?.our_price ??
+            response?.ourPrice ??
+            0,
           ),
           taxes: Number(car?.taxes ?? response?.taxes ?? 0),
           payable: Number(
             car?.payable ??
-              response?.payable ??
-              car?.our_price ??
-              car?.ourPrice ??
-              0,
+            response?.payable ??
+            car?.our_price ??
+            car?.ourPrice ??
+            0,
           ),
           public_price: Number(
             car?.public_price ??
-              car?.publicPrice ??
-              response?.public_price ??
-              0,
+            car?.publicPrice ??
+            response?.public_price ??
+            0,
           ),
           saving: Number(car?.saving ?? response?.saving ?? 0),
           rate: Number(car?.rate ?? response?.rate ?? 0),
@@ -572,11 +572,11 @@ const CarBook = () => {
 
       const paymentRemaining = Number(
         response?.paymentRemaining ??
-          response?.payable ??
-          car?.payable ??
-          car?.price ??
-          price ??
-          0,
+        response?.payable ??
+        car?.payable ??
+        car?.price ??
+        price ??
+        0,
       );
 
       console.log("PAYMENT REMAINING", paymentRemaining);
@@ -830,9 +830,7 @@ const CarBook = () => {
                       id="car-booking-first-name"
                       type="text"
                       placeholder="Enter first name"
-                      className={
-                        errors.firstName ? "car-booking-input-error" : ""
-                      }
+                      className={errors.firstName ? "car-booking-input-error" : ""}
                       {...register("firstName", {
                         required: "First name is required",
                         minLength: {
@@ -842,6 +840,9 @@ const CarBook = () => {
                         pattern: {
                           value: /^[A-Za-zÀ-ÿ\s'-]+$/,
                           message: "Please enter a valid first name",
+                        },
+                        onChange: (e) => {
+                          e.target.value = e.target.value.replace(/[^A-Za-zÀ-ÿ\s'-]/g, "");
                         },
                       })}
                     />
@@ -860,9 +861,7 @@ const CarBook = () => {
                       id="car-booking-last-name"
                       type="text"
                       placeholder="Enter last name"
-                      className={
-                        errors.lastName ? "car-booking-input-error" : ""
-                      }
+                      className={errors.lastName ? "car-booking-input-error" : ""}
                       {...register("lastName", {
                         required: "Last name is required",
                         minLength: {
@@ -872,6 +871,9 @@ const CarBook = () => {
                         pattern: {
                           value: /^[A-Za-zÀ-ÿ\s'-]+$/,
                           message: "Please enter a valid last name",
+                        },
+                        onChange: (e) => {
+                          e.target.value = e.target.value.replace(/[^A-Za-zÀ-ÿ\s'-]/g, "");
                         },
                       })}
                     />
@@ -1190,9 +1192,7 @@ const CarBook = () => {
                       id="car-booking-card-name"
                       type="text"
                       placeholder="Enter name as shown on card"
-                      className={
-                        errors.cardName ? "car-booking-input-error" : ""
-                      }
+                      className={errors.cardName ? "car-booking-input-error" : ""}
                       {...register("cardName", {
                         required: "Name on card is required",
                         minLength: {
@@ -1202,6 +1202,9 @@ const CarBook = () => {
                         pattern: {
                           value: /^[A-Za-zÀ-ÿ\s'-]+$/,
                           message: "Please enter a valid cardholder name",
+                        },
+                        onChange: (e) => {
+                          e.target.value = e.target.value.replace(/[^A-Za-zÀ-ÿ\s'-]/g, "");
                         },
                       })}
                     />

@@ -116,6 +116,7 @@ const Checkout = () => {
         email: formData.email,
         phone: formData.phone,
         phoneCode: `+${phoneCode}`,
+        callingcode: `+${phoneCode}`,
         password: formData.password || "",
         gender: formData.gender,
         dateOfBirth: formattedDateOfBirth,
@@ -656,9 +657,17 @@ const Checkout = () => {
 
                       <input
                         type="text"
+                        maxLength={8}
                         placeholder="Zip Code"
+                        inputMode="numeric"
                         {...register("zipCode", {
                           required: "Zip Code is required",
+                          onChange: (e) => {
+                            e.target.value = e.target.value.replace(
+                              /[^0-9]/g,
+                              "",
+                            );
+                          },
                         })}
                       />
 
