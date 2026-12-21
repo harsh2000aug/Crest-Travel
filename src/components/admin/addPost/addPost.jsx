@@ -37,6 +37,7 @@ const AddPost = () => {
   const [formData, setFormData] = useState({
     title: "",
     slug: "",
+    type: "",
     schemaCode: "",
     shortDescription: "",
     metaTitle: "",
@@ -94,18 +95,19 @@ const AddPost = () => {
       setFaqs(
         Array.isArray(faqResult)
           ? faqResult.map((faq) => ({
-              id: faq._id || faq.id,
-              question: faq.question || "",
-              answer: faq.answer || "",
-              status: faq.status || "active",
-              sortOrder: faq.sortOrder || 0,
-            }))
+            id: faq._id || faq.id,
+            question: faq.question || "",
+            answer: faq.answer || "",
+            status: faq.status || "active",
+            sortOrder: faq.sortOrder || 0,
+          }))
           : [],
       );
 
       setFormData({
         title: data.title || data.name || "",
         slug: data.slug || "",
+        type: data.type || "",
         schemaCode: data.schemaCode || "",
         shortDescription: data.shortDescription || "",
         metaTitle: data.metaTitle || "",
@@ -341,10 +343,14 @@ const AddPost = () => {
         }
 
         alert("Post and FAQs updated successfully!");
+
+        navigate("/admin-dashboard");
       } else {
         await createPost(payload);
 
         alert("Post created successfully!");
+
+        navigate("/admin-dashboard");
       }
     } catch (err) {
       console.error(err);
@@ -373,9 +379,9 @@ const AddPost = () => {
       prev.map((faq, faqIndex) =>
         faqIndex === index
           ? {
-              ...faq,
-              [field]: value,
-            }
+            ...faq,
+            [field]: value,
+          }
           : faq,
       ),
     );
@@ -492,6 +498,23 @@ const AddPost = () => {
               onChange={handleChange}
               placeholder="e.g. Technology"
             />
+          </div>
+
+          <div className="addPost__field addPost__typeField">
+            <label htmlFor="postType">Type *</label>
+            <select
+              id="postType"
+              name="type"
+              value={formData.type}
+              onChange={handleChange}
+            >
+              <option value="">Select post type</option>
+              <option value="blog">Blog</option>
+              <option value="hotel">Hotel</option>
+              <option value="cruise">Cruise</option>
+              <option value="flight">Flight</option>
+              <option value="activity">Activity</option>
+            </select>
           </div>
 
           <div className="addPost__field">

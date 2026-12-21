@@ -365,3 +365,13 @@
 .addPost__faqSection {
   margin-bottom: 20px;
 }
+@media (min-width: 769px) {
+  .addPost__gridTwo:has(#category) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .addPost__gridTwo:has(#category) > .addPost__field:has(#postType) {
+    grid-row: 1;
+    grid-column: 2;
+  }
+}

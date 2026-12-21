@@ -900,12 +900,11 @@
   border-radius: 50%;
 }
 
-.tripoFullBlogAuthorBoxContent {
-  /* flex: 1; */
+/* .tripoFullBlogAuthorBoxContent {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-}
+} */
 
 .tripoFullBlogWrittenBy {
   display: block;

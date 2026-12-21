@@ -42,13 +42,15 @@ const Footer = () => {
           </p>
         </div>
         <div className="luxFooter__column">
+          <span>SERVICES</span>
+          
+          <Link to="/blogs">Blogs</Link>
+          <Link to="/hotel-blogs">Hotel</Link>
+        </div>
+        <div className="luxFooter__column">
           <span>COMPANY</span>
           <Link to="/about-us">About Us</Link>
           <Link to="/join-now">Membership</Link>
-          <Link to="/blogs">Blogs</Link>
-        </div>
-        <div className="luxFooter__column">
-          <span>LEGAL</span>
           <Link
             to="/terms-and-conditions"
             state={{ previousPage: location.pathname }}
