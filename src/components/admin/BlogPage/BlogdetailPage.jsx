@@ -25,7 +25,11 @@ const BlogdetailPage = () => {
           throw new Error("Invalid blog response");
         }
 
-        setPosts(postsList);
+        const blogPosts = postsList.filter(
+          (item) => item.type === "blog"
+        );
+
+        setPosts(blogPosts);
         setLoaded(true);
       } catch (err) {
         if (controller.signal.aborted) return;

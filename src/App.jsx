@@ -99,6 +99,9 @@ import Canonical from "./reuseable-components/Canonical";
 import Signature from "./components/Join-Now/AllMembershipPlans/Signature";
 import Prestige from "./components/Join-Now/AllMembershipPlans/Prestige";
 import Elite from "./components/Join-Now/AllMembershipPlans/Elite";
+import HotelBlogs from "./components/admin/HotelBlogs/HotelBlogs";
+import HotelBookingDetails from "./components/main-form/HotelForm/HotelBookingsDetails/HotelBookingsDetails";
+import HotelBlogDetails from "./components/admin/HotelBlogs/HotelBlogDetails";
 
 
 
@@ -164,94 +167,97 @@ function App() {
       />
 
       <Suspense fallback={null}>
-      <FullStylesGate>
-      <Routes>
-        <Route path="/login-page" element={<Login />} />
-        <Route path="/payment/status" element={<PaymentStatus />} />
-        <Route path="/hotel-payment" element={<HotelPaymentStatus />} />
-        <Route path="/flight-payment" element={<FlightPaymentStatus />} />
-        <Route path="/vacation-payment" element={<VacationPaymentStatus />} />
+        <FullStylesGate>
+          <Routes>
+            <Route path="/login-page" element={<Login />} />
+            <Route path="/payment/status" element={<PaymentStatus />} />
+            <Route path="/hotel-payment" element={<HotelPaymentStatus />} />
+            <Route path="/flight-payment" element={<FlightPaymentStatus />} />
+            <Route path="/vacation-payment" element={<VacationPaymentStatus />} />
 
-        <Route path="/car-payment" element={<CarPayment />} />
-        <Route path="/payment-redirect" element={<ActivityPayment />} />
+            <Route path="/car-payment" element={<CarPayment />} />
+            <Route path="/payment-redirect" element={<ActivityPayment />} />
 
-        <Route element={<BlogProtectedRoutes />}>
-          <Route path="/admin-dashboard" element={<AdminDash />} />
-          <Route path="/admin-addpost" element={<AddPost />} />
-          <Route path="/admin-blog-detail/:id" element={<BlogDetail />} />
-        </Route>
-        <Route
-          path="/"
-          element={token ? <Navigate to="/home" replace /> : <BeforeHome />}
-        />
-        <Route path="/whats-included" element={<IncludingPage />} />
-        <Route path="/about-us" element={<AboutUs />} />
-        <Route path="/join-now" element={<Join />} />
-        <Route path="/terms-and-conditions" element={<Terms />} />
-        <Route path="/privacy-policy" element={<Privacy />} />
-        <Route
-          path="/refund-and-cancellation-policies"
-          element={<RefundPolicy />}
-        />
-        <Route path="/checkout" element={<Checkout />} />
-        <Route path="/customer-service" element={<CustomerServices />} />
-        <Route path="/blogs" element={<BlogdetailPage />} />
-        <Route path="/blogs/:slug" element={<BlogPage />} />
-        <Route path="/signature-membership" element={<Signature />} />
-        <Route path="/elite-membership" element={<Elite />} />
-        <Route path="/prestige-membership" element={<Prestige />} />
+            <Route element={<BlogProtectedRoutes />}>
+              <Route path="/admin-dashboard" element={<AdminDash />} />
+              <Route path="/admin-addpost" element={<AddPost />} />
+              <Route path="/admin-blog-detail/:id" element={<BlogDetail />} />
 
-        <Route element={<ProtectedRoutes />}>
-          <Route path="/home" element={<Home />} />
-          <Route path="/benefits" element={<Benefits />} />
-          <Route path="/my-bookings" element={<MyBookings />} />
-          <Route path="/profile-details" element={<ProfileDetails />} />
-          <Route path="/travel-tales" element={<TravelTales />} />
-          <Route path="/hotel-results" element={<HotelResults />} />
-          <Route path="/hotel-details" element={<HotelDetailPage />} />
-          <Route path="/hotel" element={<Hotel />} />
-          <Route path="/flight-result" element={<FlightResultPage />} />
-          <Route path="/flight-booking" element={<FlightBookingPage />} />
-          <Route path="/flight-bookingdet" element={<FlightBookingDetails />} />
+            </Route>
+            <Route
+              path="/"
+              element={token ? <Navigate to="/home" replace /> : <BeforeHome />}
+            />
+            <Route path="/whats-included" element={<IncludingPage />} />
+            <Route path="/about-us" element={<AboutUs />} />
+            <Route path="/join-now" element={<Join />} />
+            <Route path="/terms-and-conditions" element={<Terms />} />
+            <Route path="/privacy-policy" element={<Privacy />} />
+            <Route
+              path="/refund-and-cancellation-policies"
+              element={<RefundPolicy />}
+            />
+            <Route path="/checkout" element={<Checkout />} />
+            <Route path="/customer-service" element={<CustomerServices />} />
+            <Route path="/blogs" element={<BlogdetailPage />} />
+            <Route path="/blogs/:slug" element={<BlogPage />} />
+            <Route path="/hotel-blogs" element={<HotelBlogs />} />
+            <Route path="/hotel-blogs/:slug" element={<HotelBlogDetails />} />
+            <Route path="/signature-membership" element={<Signature />} />
+            <Route path="/elite-membership" element={<Elite />} />
+            <Route path="/prestige-membership" element={<Prestige />} />
 
-          <Route path="/car-result" element={<CarResults />} />
-          <Route path="/car-book" element={<CarBook />} />
-          <Route path="/activities" element={<ActivityArea />} />
-          <Route path="/activity-details" element={<ActivityDetails />} />
-          <Route path="/activity-book" element={<ActivityBook />} />
-          <Route
-            path="/vacation-list"
-            element={<VacationList vacationid={memberIdforVacation} />}
-          />
-          <Route path="/vacation-details" element={<VacationDetail />} />
-          <Route path="/vacation-billing" element={<VacationBilling />} />
-          <Route
-            path="/hotel-booking-details"
-            element={<HotelBookingsDetails />}
-          />
-          <Route path="/car-booking-details" element={<CarBookingDetails />} />
-          <Route
-            path="/vacation-booking-details"
-            element={<VacationBookingDetails />}
-          />
-          <Route
-            path="/activity-booking-details"
-            element={<ActivityBookingDetails />}
-          />
-        </Route>
+            <Route element={<ProtectedRoutes />}>
+              <Route path="/home" element={<Home />} />
+              <Route path="/benefits" element={<Benefits />} />
+              <Route path="/my-bookings" element={<MyBookings />} />
+              <Route path="/profile-details" element={<ProfileDetails />} />
+              <Route path="/travel-tales" element={<TravelTales />} />
+              <Route path="/hotel-results" element={<HotelResults />} />
+              <Route path="/hotel-details" element={<HotelDetailPage />} />
+              <Route path="/hotel" element={<Hotel />} />
+              <Route path="/flight-result" element={<FlightResultPage />} />
+              <Route path="/flight-booking" element={<FlightBookingPage />} />
+              <Route path="/flight-bookingdet" element={<FlightBookingDetails />} />
 
-        <Route
-          path="*"
-          element={
-            token ? (
-              <Navigate to="/home" replace />
-            ) : (
-              <Navigate to="/" replace />
-            )
-          }
-        />
-      </Routes>
-      </FullStylesGate>
+              <Route path="/car-result" element={<CarResults />} />
+              <Route path="/car-book" element={<CarBook />} />
+              <Route path="/activities" element={<ActivityArea />} />
+              <Route path="/activity-details" element={<ActivityDetails />} />
+              <Route path="/activity-book" element={<ActivityBook />} />
+              <Route
+                path="/vacation-list"
+                element={<VacationList vacationid={memberIdforVacation} />}
+              />
+              <Route path="/vacation-details" element={<VacationDetail />} />
+              <Route path="/vacation-billing" element={<VacationBilling />} />
+              <Route
+                path="/hotel-booking-details"
+                element={<HotelBookingsDetails />}
+              />
+              <Route path="/car-booking-details" element={<CarBookingDetails />} />
+              <Route
+                path="/vacation-booking-details"
+                element={<VacationBookingDetails />}
+              />
+              <Route
+                path="/activity-booking-details"
+                element={<ActivityBookingDetails />}
+              />
+            </Route>
+
+            <Route
+              path="*"
+              element={
+                token ? (
+                  <Navigate to="/home" replace />
+                ) : (
+                  <Navigate to="/" replace />
+                )
+              }
+            />
+          </Routes>
+        </FullStylesGate>
       </Suspense>
     </>
   );
