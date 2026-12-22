@@ -33,6 +33,10 @@ try {
         schemas: [...doc.head.querySelectorAll('script[type="application/ld+json"]')].map((node) => JSON.parse(node.textContent)),
         bodySchemas: doc.body.querySelectorAll('script[type="application/ld+json"]').length,
         content: doc.getElementById("root")?.textContent.trim(),
+        articleLinks: [...doc.querySelectorAll('a.blogDetailPage__relatedCard')]
+          .map((node) => node.getAttribute("href")),
+        social: [...doc.head.querySelectorAll('meta[property^="og:"], meta[name^="twitter:"]')]
+          .map((node) => [node.getAttribute("property") || node.name, node.content]),
       };
     }, html);
     expectedMetadata.set(path, data);
@@ -44,6 +48,21 @@ try {
     assert(data.schemas.length > 0, path + " schema");
     assert.equal(data.bodySchemas, 0, path + " duplicate body schema");
     assert(data.content?.length > 100, path + " page content");
+    if (path.startsWith("/hotel-blogs/")) {
+      const social = new Map(data.social);
+      assert.equal(social.size, data.social.length, path + " unique social metadata");
+      assert.equal(social.get("og:title"), data.titles[0], path + " OG title");
+      assert.equal(social.get("og:description"), data.descriptions[0], path + " OG description");
+      assert.equal(social.get("og:url"), site + path, path + " OG URL");
+      assert.equal(social.get("og:type"), "article", path + " OG type");
+      assert.equal(social.get("twitter:title"), data.titles[0], path + " Twitter title");
+      assert.equal(social.get("twitter:description"), data.descriptions[0], path + " Twitter description");
+      assert.equal(social.get("twitter:card"), "summary_large_image", path + " Twitter card");
+      if (social.has("og:image")) {
+        assert.equal(new URL(social.get("og:image")).protocol, "https:", path + " OG image");
+        assert.equal(social.get("twitter:image"), social.get("og:image"), path + " Twitter image");
+      }
+    }
   }
   const fallback = await (await fetch(origin + "/login-page", {
     headers: { Accept: "text/html" },
@@ -51,16 +70,29 @@ try {
   assert.deepEqual([...fallback.matchAll(/<title\b[^>]*>([\s\S]*?)<\/title>/gi)].map((match) => match[1]),
     ["Crest Travel Club"], "SPA fallback must have exactly one default title");
 
-  const article = routes.find((path) => path.startsWith("/blogs/"));
-  assert(article, "Expected at least one article to verify");
+  const blogPages = ["/blogs", "/hotel-blogs"].map((listing) => {
+    const metadata = expectedMetadata.get(listing);
+    assert(metadata, listing + " must be prerendered");
+    const article = metadata.articleLinks.find((path) => path.startsWith(listing + "/"));
+    assert(article, listing + " needs a listed article to verify");
+    for (const path of metadata.articleLinks) {
+      assert(expectedMetadata.has(path), path + " listed article must be prerendered");
+    }
+    return { listing, article };
+  });
   const noJs = await browser.newContext({ javaScriptEnabled: false });
   const plain = await noJs.newPage();
   await plain.route("**/*", (route) => {
     const request = route.request();
     return request.resourceType() === "document" ? route.continue() : route.abort();
   });
-  await plain.goto(origin + article, { waitUntil: "domcontentloaded" });
-  assert((await plain.locator("h1").first().textContent())?.trim(), "Article readable without JavaScript");
+  for (const { listing, article } of blogPages) {
+    for (const path of [listing, article]) {
+      await plain.goto(origin + path, { waitUntil: "domcontentloaded" });
+      assert((await plain.locator("h1").first().textContent())?.trim(), path + " readable without JavaScript");
+      assert.equal(await plain.title(), expectedMetadata.get(path).titles[0], path + " no-JavaScript title");
+    }
+  }
   await noJs.close();
 
   await page.route("**/*", (route) => {
@@ -81,7 +113,7 @@ try {
       document.title === title &&
       document.head.querySelector('meta[name="description"]')?.content === description &&
       document.head.querySelector('link[rel="canonical"]')?.href === "https://www.cresttravelclub.com" + expected &&
-      (!expected.startsWith("/blogs") || document.querySelector("[data-prerender-ready]")?.getAttribute("data-prerender-ready") === expected),
+      (!/^\/(?:blogs|hotel-blogs)(?:\/|$)/.test(expected) || document.querySelector("[data-prerender-ready]")?.getAttribute("data-prerender-ready") === expected),
     { expected: path, title: metadata.titles[0], description: metadata.descriptions[0] }, { timeout: 45000 });
     assert.equal(await page.locator("title").count(), 1, path + " live title");
     assert.equal(await page.locator('meta[name="description"]').count(), 1, path + " live description");
@@ -91,14 +123,22 @@ try {
     assert.equal(schemas.length, metadata.schemas.length, path + " live schema count");
     schemas.forEach((schema) => JSON.parse(schema));
   };
-  await page.goto(origin + article, { waitUntil: "domcontentloaded" });
-  await checkLive(article);
+  for (const { listing, article } of blogPages) {
+    await page.goto(origin + article, { waitUntil: "domcontentloaded" });
+    await checkLive(article);
+    await page.goto(origin + listing, { waitUntil: "domcontentloaded" });
+    await checkLive(listing);
+    await page.locator('a[href="' + article + '"]').first().click();
+    await checkLive(article);
+    await page.goBack();
+    await checkLive(listing);
+  }
   await page.locator('.luxFooter a[href="/about-us"]').click();
   await checkLive("/about-us");
   await page.locator('.luxFooter a[href="/blogs"]').click();
   await checkLive("/blogs");
-  await page.locator('a[href="' + article + '"]').first().click();
-  await checkLive(article);
+  await page.locator('a[href="' + blogPages[0].article + '"]').first().click();
+  await checkLive(blogPages[0].article);
   // A local test token exercises member routing; all backend calls stay mocked.
   await page.route("https://backend.tripoairllc.com/**", (route) => route.fulfill({
     status: 200, contentType: "application/json",
@@ -129,7 +169,7 @@ try {
   await page.locator('.luxFooter a[href="/about-us"]').click();
   await checkLive("/about-us");
   assert.deepEqual(errors, [], "Client navigation errors");
-  console.log("SEO checks passed: " + routes.length + " raw HTML responses, no-JavaScript article, default titles, and React navigation.");
+  console.log("SEO checks passed: " + routes.length + " raw HTML responses, hotel social metadata, no-JavaScript blog pages, default titles, and blog navigation/Back.");
 } finally {
   await browser?.close();
   server.httpServer.closeAllConnections();
