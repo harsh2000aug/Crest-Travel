@@ -44,9 +44,12 @@ const BlogPage = () => {
 
         const blogId = selectedBlog._id;
 
-        const blogResponse = await fetch(`${API_BASE_URL}/blog/${blogId}`, {
-          signal: controller.signal,
-        });
+        const blogResponse = await fetch(
+          `${API_BASE_URL}/blog/slug/${encodeURIComponent(slug)}?type=blog`,
+          {
+            signal: controller.signal,
+          },
+        );
 
         if (!blogResponse.ok) {
           throw new Error("Failed to fetch blog");
@@ -62,7 +65,7 @@ const BlogPage = () => {
         }
 
         const latest = blogs
-          .filter((item) => item.slug !== slug)
+          .filter((item) => item.slug !== slug && item.type === "blog")
           .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
           .slice(0, 5);
 
@@ -169,13 +172,37 @@ const BlogPage = () => {
   if (error || !blog) {
     return (
       <>
-        <Header />
+        <div className="blog-header">
+          <Header />
+        </div>
 
-        <div className="tripoFullBlogPage">
-          <div className="tripoFullBlogError">
-            <h2>Blog Not Found</h2>
+        <div className="tripo404Page">
+          <div className="tripo404Content">
+            <div className="tripo404Number">404</div>
 
-            <p>{error || "The blog you are looking for does not exist."}</p>
+            <h1>Page Not Found</h1>
+
+            <p>
+              The page you are looking for may have been moved, deleted or is
+              temporarily unavailable.
+            </p>
+
+            <div className="tripo404Actions">
+              <Link to="/" className="tripo404Home">
+                Back to Home
+              </Link>
+
+              <Link
+                to={
+                  location.pathname.startsWith("/hotel-blogs")
+                    ? "/hotel-blogs"
+                    : "/blogs"
+                }
+                className="tripo404Explore"
+              >
+                Explore Blogs →
+              </Link>
+            </div>
           </div>
         </div>
 

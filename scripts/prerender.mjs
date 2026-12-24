@@ -69,7 +69,9 @@ async function loadBlogs() {
   }
   return {
     payload,
-    routes: [...seen].map((slug) => `/blogs/${slug}`),
+    routes: payload.data
+      .filter((blog) => blog.type === "blog")
+      .map((blog) => `/blogs/${blog.slug}`),
     hotelRoutes: payload.data
       .filter((blog) => blog.type === "hotel")
       .map((blog) => `/hotel-blogs/${blog.slug}`),
