@@ -10,6 +10,7 @@ const origin = "https://www.cresttravelclub.com";
 const blogApi = "https://backend.tripoairllc.com/blog";
 const timeout = 45_000;
 const defaultTitle = "<title data-default-title>Crest Travel Club</title>";
+const blogTypes = { blog: "/blogs", hotel: "/hotel-blogs", flight: "/luggage" };
 const staticRoutes = [
   "/",
   "/about-us",
@@ -21,6 +22,7 @@ const staticRoutes = [
   "/refund-and-cancellation-policies",
   "/blogs",
   "/hotel-blogs",
+  "/luggage",
   "/signature-membership",
   "/elite-membership",
   "/prestige-membership",
@@ -41,40 +43,68 @@ const mimeTypes = {
   ".avif": "image/avif",
 };
 
-async function loadBlogs() {
-  const response = await fetch(blogApi, {
-    signal: AbortSignal.timeout(timeout),
-  });
-  if (!response.ok)
-    throw new Error(`Blog discovery returned HTTP ${response.status}`);
-  const payload = await response.json();
-  if (payload?.success !== true || !Array.isArray(payload.data)) {
-    throw new Error(
-      "Blog discovery must return { success: true, data: [...] }.",
-    );
-  }
+export async function loadBlogs(fetchBlogs = fetch) {
+  const blogs = [];
+  const articleRoutes = { blog: [], hotel: [], flight: [] };
   const seen = new Set();
-  for (const blog of payload.data) {
-    if (
-      typeof blog?.slug !== "string" ||
-      !/^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(blog.slug)
-    ) {
-      throw new Error(
-        `Blog discovery contains an unsafe or missing slug: ${JSON.stringify(blog?.slug)}`,
-      );
+
+  for (const [type, prefix] of Object.entries(blogTypes)) {
+    let totalRecords;
+    let totalPages;
+    for (let page = 1; ; page++) {
+      const url = new URL(blogApi);
+      url.search = new URLSearchParams({ type, page: String(page), limit: "9" });
+      const response = await fetchBlogs(url, {
+        signal: AbortSignal.timeout(timeout),
+      });
+      if (!response.ok)
+        throw new Error(`Blog discovery (${type}, page ${page}) returned HTTP ${response.status}`);
+      const payload = await response.json();
+      if (payload?.success !== true || !Array.isArray(payload.data)) {
+        throw new Error("Blog discovery must return { success: true, data: [...] }.");
+      }
+      const pagination = payload.pagination;
+      if (
+        pagination?.currentPage !== page ||
+        !Number.isInteger(pagination.totalPages) || pagination.totalPages < 0 ||
+        !Number.isInteger(pagination.totalRecords) || pagination.totalRecords < 0
+      ) {
+        throw new Error(`Invalid blog discovery pagination (${type}, page ${page}).`);
+      }
+      if (page === 1) {
+        totalRecords = pagination.totalRecords;
+        totalPages = pagination.totalPages;
+      } else if (pagination.totalRecords !== totalRecords || pagination.totalPages !== totalPages) {
+        throw new Error(`Blog discovery changed while loading ${type}; retry the build.`);
+      }
+      if (!payload.data.length && articleRoutes[type].length < totalRecords) {
+        throw new Error(`Blog discovery returned an empty page before all ${type} articles were loaded.`);
+      }
+      for (const blog of payload.data) {
+        if (blog?.type !== type) {
+          throw new Error(`Blog discovery returned an unexpected type on ${type} page ${page}.`);
+        }
+        if (typeof blog.slug !== "string" || !/^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(blog.slug)) {
+          throw new Error(`Blog discovery contains an unsafe or missing slug: ${JSON.stringify(blog.slug)}`);
+        }
+        const pathname = `${prefix}/${blog.slug}`;
+        if (seen.has(pathname))
+          throw new Error(`Blog discovery contains duplicate route: ${pathname}`);
+        seen.add(pathname);
+        articleRoutes[type].push(pathname);
+        blogs.push(blog);
+      }
+      if (page >= totalPages) break;
     }
-    if (seen.has(blog.slug))
-      throw new Error(`Blog discovery contains duplicate slug: ${blog.slug}`);
-    seen.add(blog.slug);
+    if (articleRoutes[type].length !== totalRecords) {
+      throw new Error(`Blog discovery loaded ${articleRoutes[type].length} of ${totalRecords} ${type} articles.`);
+    }
   }
   return {
-    payload,
-    routes: payload.data
-      .filter((blog) => blog.type === "blog")
-      .map((blog) => `/blogs/${blog.slug}`),
-    hotelRoutes: payload.data
-      .filter((blog) => blog.type === "hotel")
-      .map((blog) => `/hotel-blogs/${blog.slug}`),
+    payload: { success: true, data: blogs },
+    routes: articleRoutes.blog,
+    hotelRoutes: articleRoutes.hotel,
+    luggageRoutes: articleRoutes.flight,
   };
 }
 
@@ -160,7 +190,7 @@ async function renderRoute(browser, localOrigin, pathname, payload) {
 
       if (
         request.method() === "GET" &&
-        url.hostname === "backend.tripoairllc.com"
+        ["backend.tripoairllc.com", "backend.cresttravelclub.com"].includes(url.hostname)
       ) {
         // 1. Blog listing API
         if (url.pathname === "/blog") {
@@ -207,17 +237,12 @@ async function renderRoute(browser, localOrigin, pathname, payload) {
 
           const type =
             url.searchParams.get("type") ||
-            (pathname.startsWith("/hotel-blogs/") ? "hotel" : "blog");
+            Object.entries(blogTypes).find(([, prefix]) => pathname.startsWith(prefix + "/"))?.[0] ||
+            "blog";
 
           const selectedBlog = payload.data.find(
             (blog) => blog.slug === slug && blog.type === type,
           );
-
-          console.log("Blog API:", {
-            slug,
-            type,
-            found: !!selectedBlog,
-          });
 
           await route.fulfill({
             status: selectedBlog ? 200 : 404,
@@ -306,7 +331,7 @@ async function renderRoute(browser, localOrigin, pathname, payload) {
           !schemas.length
         )
           return false;
-        if (/^\/(?:blogs|hotel-blogs)(?:\/|$)/.test(pathname)) {
+        if (/^\/(?:blogs|hotel-blogs|luggage)(?:\/|$)/.test(pathname)) {
           if (
             ![...document.querySelectorAll("[data-prerender-ready]")].some(
               (node) => node.getAttribute("data-prerender-ready") === pathname,
@@ -406,71 +431,77 @@ function xmlEscape(value) {
   );
 }
 
-let browser;
-let server;
-try {
-  const template = await loadTemplate();
-  const { payload, routes: blogRoutes, hotelRoutes } = await loadBlogs();
-  const routes = [...staticRoutes, ...blogRoutes, ...hotelRoutes];
-  const serving = await startServer(template);
-  server = serving.server;
-  const channel = process.env.PRERENDER_BROWSER_CHANNEL;
-  if (channel && !["chrome", "msedge"].includes(channel)) {
-    throw new Error(
-      "PRERENDER_BROWSER_CHANNEL must be chrome or msedge, or unset for Playwright Chromium.",
-    );
-  }
-  browser = await chromium.launch({
-    headless: true,
-    ...(channel ? { channel } : {}),
-  });
-  const snapshots = new Map();
-  for (const pathname of routes) {
-    console.log(`Prerendering ${pathname}`);
-    const { head, body } = await renderRoute(
-      browser,
-      serving.localOrigin,
-      pathname,
-      payload,
-    );
-    const html = template
-      .replace(defaultTitle, "")
-      .replace(/<\/head>/i, () => `${head}\n</head>`)
-      .replace(
-        /<div\b[^>]*\bid=["']root["'][^>]*>\s*<\/div>/i,
-        () => `<div id="root">${body}</div>`,
+async function main() {
+  let browser;
+  let server;
+  try {
+    const template = await loadTemplate();
+    const { payload, routes: blogRoutes, hotelRoutes, luggageRoutes } = await loadBlogs();
+    const routes = [...staticRoutes, ...blogRoutes, ...hotelRoutes, ...luggageRoutes];
+    const serving = await startServer(template);
+    server = serving.server;
+    const channel = process.env.PRERENDER_BROWSER_CHANNEL;
+    if (channel && !["chrome", "msedge"].includes(channel)) {
+      throw new Error(
+        "PRERENDER_BROWSER_CHANNEL must be chrome or msedge, or unset for Playwright Chromium.",
       );
-    snapshots.set(pathname, html);
-  }
-  // No output is changed until every public route has passed validation.
-  await writeFile(resolve(dist, "spa.html"), template);
-  for (const [pathname, html] of snapshots) {
-    if (pathname === "/") continue;
-    const destination = resolve(dist, `.${pathname}`, "index.html");
-    await mkdir(dirname(destination), { recursive: true });
-    await writeFile(destination, html);
-  }
-  const sitemap =
-    '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-    routes
-      .map(
-        (pathname) => `  <url><loc>${xmlEscape(origin + pathname)}</loc></url>`,
-      )
-      .join("\n") +
-    "\n</urlset>\n";
-  await writeFile(resolve(dist, "sitemap.xml"), sitemap);
-  await writeFile(resolve(dist, "index.html"), snapshots.get("/"));
-  console.log(
-    `Prerendered ${routes.length} public routes (${blogRoutes.length} blog articles, ${hotelRoutes.length} hotel articles).`,
-  );
-} catch (error) {
-  console.error(error.message);
-  process.exitCode = 1;
-} finally {
-  if (browser) await browser.close();
-  if (server)
-    await new Promise((resolveClosed) => {
-      server.close(resolveClosed);
-      server.closeAllConnections();
+    }
+    browser = await chromium.launch({
+      headless: true,
+      ...(channel ? { channel } : {}),
     });
+    const snapshots = new Map();
+    for (const pathname of routes) {
+      console.log(`Prerendering ${pathname}`);
+      const { head, body } = await renderRoute(
+        browser,
+        serving.localOrigin,
+        pathname,
+        payload,
+      );
+      const html = template
+        .replace(defaultTitle, "")
+        .replace(/<\/head>/i, () => `${head}\n</head>`)
+        .replace(
+          /<div\b[^>]*\bid=["']root["'][^>]*>\s*<\/div>/i,
+          () => `<div id="root">${body}</div>`,
+        );
+      snapshots.set(pathname, html);
+    }
+    // No output is changed until every public route has passed validation.
+    await writeFile(resolve(dist, "spa.html"), template);
+    for (const [pathname, html] of snapshots) {
+      if (pathname === "/") continue;
+      const destination = resolve(dist, `.${pathname}`, "index.html");
+      await mkdir(dirname(destination), { recursive: true });
+      await writeFile(destination, html);
+    }
+    const sitemap =
+      '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+      routes
+        .map(
+          (pathname) => `  <url><loc>${xmlEscape(origin + pathname)}</loc></url>`,
+        )
+        .join("\n") +
+      "\n</urlset>\n";
+    await writeFile(resolve(dist, "sitemap.xml"), sitemap);
+    await writeFile(resolve(dist, "index.html"), snapshots.get("/"));
+    console.log(
+      `Prerendered ${routes.length} public routes (${blogRoutes.length} blog articles, ${hotelRoutes.length} hotel articles, ${luggageRoutes.length} luggage articles).`,
+    );
+  } catch (error) {
+    console.error(error.message);
+    process.exitCode = 1;
+  } finally {
+    if (browser) await browser.close();
+    if (server)
+      await new Promise((resolveClosed) => {
+        server.close(resolveClosed);
+        server.closeAllConnections();
+      });
+  }
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  await main();
 }

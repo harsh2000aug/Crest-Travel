@@ -150,7 +150,7 @@ const LuggageBlogsDetails = () => {
       }
     }
 
-    const url = "https://www.cresttravelclub.com/blogs/" + blog.slug;
+    const url = "https://www.cresttravelclub.com/luggage/" + blog.slug;
 
     let image;
 
@@ -271,7 +271,7 @@ const LuggageBlogsDetails = () => {
     blog.shortDescription ||
     "Discover exclusive travel benefits with Crest Travel Club.";
 
-  const blogUrl = `https://www.cresttravelclub.com/blogs/${blog.slug}`;
+  const blogUrl = `https://www.cresttravelclub.com/luggage/${blog.slug}`;
 
   let ogImage = (blog.image || "").replace(/^http:\/\//, "https://");
 
@@ -488,7 +488,7 @@ const LuggageBlogsDetails = () => {
                     latestBlogs.map((latestBlog) => (
                       <Link
                         key={latestBlog._id || latestBlog.id || latestBlog.slug}
-                        to={`/blogs/${latestBlog.slug}`}
+                        to={`/luggage/${latestBlog.slug}`}
                         className="tripoLatestBlogCard"
                       >
                         {latestBlog.image && (

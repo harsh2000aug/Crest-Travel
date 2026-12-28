@@ -300,7 +300,6 @@ const BlogPage = () => {
             {blogSchema}
           </script>
         )}
-        <link rel="canonical" href={blogUrl} />
       </Helmet>
 
       <div className="blog-header">

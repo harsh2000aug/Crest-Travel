@@ -33,11 +33,11 @@ Look for exactly one `<title>`, one description, one canonical, and JSON-LD scri
 
 The schema parser accepts raw JSON-LD, arrays, and multiple JSON-LD script blocks from the CMS. Multiple blocks are preserved as one JSON-LD array; malformed supplied schema fails the production build.
 
-The SEO check verifies every generated URL against raw response HTML, checks an article with JavaScript disabled, and checks metadata cleanup during client navigation. It also runs schema parsing and escaping tests.
+The SEO check verifies every generated URL against raw response HTML and the complete API article list, checks articles in all three categories with JavaScript disabled, and checks metadata cleanup during client navigation. It also runs schema parsing, escaping, and paginated discovery tests.
 
 ### Routes and updates
 
-The prerenderer includes public marketing/legal/membership pages, `/blogs`, and every blog slug returned by the public blog API. It waits for successful blog loading and validates SEO before saving. API failures, invalid schema, missing metadata, and redirects fail the build instead of silently publishing incomplete blog pages.
+The prerenderer includes public marketing/legal/membership pages, `/blogs`, `/hotel-blogs`, `/luggage`, and every article in those categories. It follows every API page for `blog`, `hotel`, and `flight` (luggage), checks the discovered totals, and adds all article URLs to the sitemap. It waits for successful blog loading and validates SEO before saving. API failures, incomplete pagination, invalid schema, missing metadata, and redirects fail the build instead of silently publishing incomplete blog pages.
 
 Run a new build and deploy whenever a blog is added, edited, or deleted, including changes to SEO fields or schema. Connect your CMS publish action to your deployment pipeline if automatic updates are required. Prerendering is a build-time snapshot; it is not live server rendering.
 

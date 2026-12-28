@@ -165,7 +165,6 @@ import Signature from "./components/Join-Now/AllMembershipPlans/Signature";
 import Prestige from "./components/Join-Now/AllMembershipPlans/Prestige";
 import Elite from "./components/Join-Now/AllMembershipPlans/Elite";
 import HotelBlogs from "./components/admin/HotelBlogs/HotelBlogs";
-import HotelBookingDetails from "./components/main-form/HotelForm/HotelBookingsDetails/HotelBookingsDetails";
 import HotelBlogDetails from "./components/admin/HotelBlogs/HotelBlogDetails";
 import ContactUs from "./components/RestPages/ContactUs";
 import LuggageBlogs from "./components/admin/LuggageBlogs/LuggageBlogs";

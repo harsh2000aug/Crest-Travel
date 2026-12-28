@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { chromium } from "playwright";
 import { preview } from "vite";
+import { loadBlogs } from "./prerender.mjs";
 
 const site = "https://www.cresttravelclub.com";
 const sitemap = await readFile(new URL("../dist/sitemap.xml", import.meta.url), "utf8");
@@ -9,6 +10,13 @@ const routes = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) =>
   new URL(match[1]).pathname,
 );
 assert(routes.length > 0, "Build the site before running SEO checks.");
+const discovered = await loadBlogs();
+const expectedArticles = [...discovered.routes, ...discovered.hotelRoutes, ...discovered.luggageRoutes];
+assert.deepEqual(
+  routes.filter((path) => /^\/(?:blogs|hotel-blogs|luggage)\//.test(path)).sort(),
+  expectedArticles.sort(),
+  "Sitemap must contain every article from every API page and category",
+);
 const server = await preview({ preview: { host: "127.0.0.1", port: 0, open: false } });
 const origin = "http://127.0.0.1:" + server.httpServer.address().port;
 let browser;
@@ -48,7 +56,7 @@ try {
     assert(data.schemas.length > 0, path + " schema");
     assert.equal(data.bodySchemas, 0, path + " duplicate body schema");
     assert(data.content?.length > 100, path + " page content");
-    if (path.startsWith("/hotel-blogs/")) {
+    if (/^\/(?:blogs|hotel-blogs|luggage)\//.test(path)) {
       const social = new Map(data.social);
       assert.equal(social.size, data.social.length, path + " unique social metadata");
       assert.equal(social.get("og:title"), data.titles[0], path + " OG title");
@@ -70,11 +78,12 @@ try {
   assert.deepEqual([...fallback.matchAll(/<title\b[^>]*>([\s\S]*?)<\/title>/gi)].map((match) => match[1]),
     ["Crest Travel Club"], "SPA fallback must have exactly one default title");
 
-  const blogPages = ["/blogs", "/hotel-blogs"].map((listing) => {
+  const blogPages = ["/blogs", "/hotel-blogs", "/luggage"].map((listing) => {
     const metadata = expectedMetadata.get(listing);
     assert(metadata, listing + " must be prerendered");
     const article = metadata.articleLinks.find((path) => path.startsWith(listing + "/"));
-    assert(article, listing + " needs a listed article to verify");
+    assert(article || !expectedArticles.some((path) => path.startsWith(listing + "/")),
+      listing + " needs a listed article when articles exist");
     for (const path of metadata.articleLinks) {
       assert(expectedMetadata.has(path), path + " listed article must be prerendered");
     }
@@ -87,7 +96,7 @@ try {
     return request.resourceType() === "document" ? route.continue() : route.abort();
   });
   for (const { listing, article } of blogPages) {
-    for (const path of [listing, article]) {
+    for (const path of [listing, article].filter(Boolean)) {
       await plain.goto(origin + path, { waitUntil: "domcontentloaded" });
       assert((await plain.locator("h1").first().textContent())?.trim(), path + " readable without JavaScript");
       assert.equal(await plain.title(), expectedMetadata.get(path).titles[0], path + " no-JavaScript title");
@@ -113,7 +122,7 @@ try {
       document.title === title &&
       document.head.querySelector('meta[name="description"]')?.content === description &&
       document.head.querySelector('link[rel="canonical"]')?.href === "https://www.cresttravelclub.com" + expected &&
-      (!/^\/(?:blogs|hotel-blogs)(?:\/|$)/.test(expected) || document.querySelector("[data-prerender-ready]")?.getAttribute("data-prerender-ready") === expected),
+      (!/^\/(?:blogs|hotel-blogs|luggage)(?:\/|$)/.test(expected) || document.querySelector("[data-prerender-ready]")?.getAttribute("data-prerender-ready") === expected),
     { expected: path, title: metadata.titles[0], description: metadata.descriptions[0] }, { timeout: 45000 });
     assert.equal(await page.locator("title").count(), 1, path + " live title");
     assert.equal(await page.locator('meta[name="description"]').count(), 1, path + " live description");
@@ -124,6 +133,11 @@ try {
     schemas.forEach((schema) => JSON.parse(schema));
   };
   for (const { listing, article } of blogPages) {
+    if (!article) {
+      await page.goto(origin + listing, { waitUntil: "domcontentloaded" });
+      await checkLive(listing);
+      continue;
+    }
     await page.goto(origin + article, { waitUntil: "domcontentloaded" });
     await checkLive(article);
     await page.goto(origin + listing, { waitUntil: "domcontentloaded" });
@@ -137,10 +151,12 @@ try {
   await checkLive("/about-us");
   await page.locator('.luxFooter a[href="/blogs"]').click();
   await checkLive("/blogs");
-  await page.locator('a[href="' + blogPages[0].article + '"]').first().click();
-  await checkLive(blogPages[0].article);
+  if (blogPages[0].article) {
+    await page.locator('a[href="' + blogPages[0].article + '"]').first().click();
+    await checkLive(blogPages[0].article);
+  }
   // A local test token exercises member routing; all backend calls stay mocked.
-  await page.route("https://backend.tripoairllc.com/**", (route) => route.fulfill({
+  await page.route(/^https:\/\/backend\.(?:tripoairllc|cresttravelclub)\.com\//, (route) => route.fulfill({
     status: 200, contentType: "application/json",
     headers: { "access-control-allow-origin": "*" },
     body: JSON.stringify({ success: true, benefits: [], data: {} }),
@@ -169,7 +185,7 @@ try {
   await page.locator('.luxFooter a[href="/about-us"]').click();
   await checkLive("/about-us");
   assert.deepEqual(errors, [], "Client navigation errors");
-  console.log("SEO checks passed: " + routes.length + " raw HTML responses, hotel social metadata, no-JavaScript blog pages, default titles, and blog navigation/Back.");
+  console.log("SEO checks passed: " + routes.length + " raw HTML responses, complete article coverage, blog/hotel/luggage social metadata, no-JavaScript pages, default titles, and navigation/Back.");
 } finally {
   await browser?.close();
   server.httpServer.closeAllConnections();

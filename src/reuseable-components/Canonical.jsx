@@ -15,6 +15,7 @@ const PUBLIC_PAGE_NAMES = {
   "/refund-and-cancellation-policies": "Refund and Cancellation Policies",
   "/blogs": "Travel Blog",
   "/hotel-blogs": "Hotel Blog",
+  "/luggage": "Luggage Blog",
   "/signature-membership": "Signature Membership",
   "/elite-membership": "Elite Membership",
   "/prestige-membership": "Prestige Membership",
