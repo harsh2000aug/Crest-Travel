@@ -157,14 +157,101 @@ async function renderRoute(browser, localOrigin, pathname, payload) {
     await context.route("**/*", async (route) => {
       const request = route.request();
       const url = new URL(request.url());
-      if (request.method() === "GET" && url.href === blogApi) {
-        await route.fulfill({
-          status: 200,
-          contentType: "application/json",
-          headers: { "access-control-allow-origin": "*" },
-          body: JSON.stringify(payload),
-        });
-      } else if (
+
+      if (
+        request.method() === "GET" &&
+        url.hostname === "backend.tripoairllc.com"
+      ) {
+        // 1. Blog listing API
+        if (url.pathname === "/blog") {
+          const type = url.searchParams.get("type") || "blog";
+          const page = Number(url.searchParams.get("page") || 1);
+          const limit = Number(url.searchParams.get("limit") || 9);
+
+          const filteredBlogs = payload.data.filter(
+            (blog) => blog.type === type,
+          );
+
+          const startIndex = (page - 1) * limit;
+          const pageBlogs = filteredBlogs.slice(startIndex, startIndex + limit);
+
+          const totalPages = Math.ceil(filteredBlogs.length / limit);
+
+          await route.fulfill({
+            status: 200,
+            contentType: "application/json",
+            headers: { "access-control-allow-origin": "*" },
+            body: JSON.stringify({
+              success: true,
+              data: pageBlogs,
+              count: pageBlogs.length,
+              pagination: {
+                currentPage: page,
+                limit,
+                totalRecords: filteredBlogs.length,
+                totalPages,
+                hasNextPage: page < totalPages,
+                hasPreviousPage: page > 1,
+                nextPage: page < totalPages ? page + 1 : null,
+                previousPage: page > 1 ? page - 1 : null,
+              },
+            }),
+          });
+
+          return;
+        }
+
+        // 2. Individual blog API
+        if (url.pathname.startsWith("/blog/slug/")) {
+          const slug = decodeURIComponent(url.pathname.split("/").pop());
+
+          const type =
+            url.searchParams.get("type") ||
+            (pathname.startsWith("/hotel-blogs/") ? "hotel" : "blog");
+
+          const selectedBlog = payload.data.find(
+            (blog) => blog.slug === slug && blog.type === type,
+          );
+
+          console.log("Blog API:", {
+            slug,
+            type,
+            found: !!selectedBlog,
+          });
+
+          await route.fulfill({
+            status: selectedBlog ? 200 : 404,
+            contentType: "application/json",
+            headers: {
+              "access-control-allow-origin": "*",
+            },
+            body: JSON.stringify(
+              selectedBlog
+                ? { success: true, data: selectedBlog }
+                : { success: false, message: "Blog not found" },
+            ),
+          });
+
+          return;
+        }
+
+        // 3. FAQ API
+        if (/^\/blog\/faq\/[^/]+$/.test(url.pathname)) {
+          await route.fulfill({
+            status: 200,
+            contentType: "application/json",
+            headers: { "access-control-allow-origin": "*" },
+            body: JSON.stringify({
+              success: true,
+              data: [],
+            }),
+          });
+
+          return;
+        }
+      }
+
+      if (
         ["image", "font", "media"].includes(request.resourceType()) ||
         /(^|\.)(googletagmanager\.com|google-analytics\.com|tawk\.to|fonts\.googleapis\.com|fonts\.gstatic\.com)$/.test(
           url.hostname,
@@ -175,6 +262,7 @@ async function renderRoute(browser, localOrigin, pathname, payload) {
         await route.continue();
       }
     });
+
     const page = await context.newPage();
     page.setDefaultTimeout(timeout);
     page.on("pageerror", (error) => errors.push(error.message));

@@ -14,31 +14,21 @@ type PublicBlogPrefetch = {
   promise: Promise<unknown>;
 };
 
-export const fetchPublicBlogs = async (signal?: AbortSignal) => {
-  const ensureActive = () => {
-    if (signal?.aborted)
-      throw new DOMException("Request aborted", "AbortError");
-  };
-  ensureActive();
-  const url = `${hostname()}/blog`;
-  const request = (
-    window as Window & {
-      __crestBlogPrefetch?: PublicBlogPrefetch;
-    }
-  ).__crestBlogPrefetch;
-  const age = request ? Date.now() - request.startedAt : -1;
+export const fetchPublicBlogs = async (
+  signal: any,
+  page = 1,
+  type = "blog",
+) => {
+  const response = await fetch(
+    `${hostname()}/blog?type=${encodeURIComponent(type)}&page=${page}&limit=9`,
+    { signal },
+  );
 
-  if (request?.url === url && age >= 0 && age < 30000) {
-    const result = await request.promise.catch(() => null);
-    ensureActive();
-    if (result != null) return result;
-  }
-
-  const response = await fetch(url, { signal });
   if (!response.ok) {
-    throw new Error(`Failed to load data (Status: ${response.status})`);
+    throw new Error("Failed to fetch blogs");
   }
-  return response.json();
+
+  return await response.json();
 };
 
 const hostUrl = hostname();

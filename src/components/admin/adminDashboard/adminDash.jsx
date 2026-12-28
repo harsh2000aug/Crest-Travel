@@ -14,28 +14,44 @@ const AdminDash = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  const [pagination, setPagination] = useState({
+    currentPage: 1,
+    limit: 9,
+    totalRecords: 0,
+    totalPages: 0,
+    hasNextPage: false,
+    hasPrevPage: false,
+  });
+
   const navigate = useNavigate();
 
-  useEffect(() => {
-    fetchPosts();
-  }, []);
-
-  const fetchPosts = async () => {
+  const fetchPosts = async (page = currentPage, limit = entries) => {
     try {
       setLoading(true);
       setError(null);
 
-      const response = await fetch(`${API_BASE_URL}/blog`);
+      const response = await fetch(
+        `${API_BASE_URL}/blog?page=${page}&limit=${limit}`,
+      );
 
       if (!response.ok) {
         throw new Error(`Failed to load data (Status: ${response.status})`);
       }
 
-      const data = await response.json();
+      const result = await response.json();
 
-      const postsList = Array.isArray(data) ? data : data.data || [];
+      setPosts(Array.isArray(result.data) ? result.data : []);
 
-      setPosts(postsList);
+      setPagination(
+        result.pagination || {
+          currentPage: 1,
+          limit,
+          totalRecords: 0,
+          totalPages: 0,
+          hasNextPage: false,
+          hasPrevPage: false,
+        },
+      );
     } catch (err) {
       console.error("Fetch Error:", err);
       setError(err.message);
@@ -43,6 +59,10 @@ const AdminDash = () => {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    fetchPosts(currentPage, entries);
+  }, [currentPage, entries]);
 
   const filteredPosts = posts.filter((post) => {
     const title = post.title || post.name || "";
@@ -58,10 +78,9 @@ const AdminDash = () => {
     );
   });
 
-  // Pagination Calculations
-  const totalEntries = filteredPosts.length;
-  const totalPages = Math.ceil(totalEntries / entries) || 1;
-  const startIndex = (currentPage - 1) * entries;
+  const totalEntries = pagination.totalRecords;
+  const totalPages = pagination.totalPages;
+  const startIndex = (pagination.currentPage - 1) * pagination.limit;
 
   const paginatedPosts = filteredPosts.slice(startIndex, startIndex + entries);
 
@@ -76,7 +95,11 @@ const AdminDash = () => {
           throw new Error("Failed to delete post.");
         }
 
-        setPosts((prev) => prev.filter((post) => (post._id || post.id) !== id));
+        if (posts.length === 1 && currentPage > 1) {
+          setCurrentPage((prev) => prev - 1);
+        } else {
+          fetchPosts(currentPage, entries);
+        }
       } catch (err) {
         alert(err.message);
       }
@@ -170,20 +193,6 @@ const AdminDash = () => {
         <div className="dash-content-card">
           {/* Toolbar */}
           <div className="dash-toolbar">
-            <div className="dash-entries-selector">
-              <select
-                value={entries}
-                onChange={(e) => {
-                  setEntries(Number(e.target.value));
-                  setCurrentPage(1);
-                }}
-              >
-                <option value={10}>10 entries</option>
-                <option value={25}>25 entries</option>
-                <option value={50}>50 entries</option>
-              </select>
-            </div>
-
             <div className="dash-search-box">
               <svg
                 width="16"
@@ -258,8 +267,8 @@ const AdminDash = () => {
                 </thead>
 
                 <tbody>
-                  {paginatedPosts.length > 0 ? (
-                    paginatedPosts.map((post, idx) => {
+                  {filteredPosts.length > 0 ? (
+                    filteredPosts.map((post, idx) => {
                       const postId =
                         post._id || post.id || startIndex + idx + 1;
 
@@ -366,27 +375,25 @@ const AdminDash = () => {
           <div className="dash-footer">
             <span className="footer-info">
               Showing {totalEntries === 0 ? 0 : startIndex + 1} to{" "}
-              {Math.min(startIndex + entries, totalEntries)} of {totalEntries}{" "}
-              entries
+              {Math.min(startIndex + posts.length, totalEntries)} of{" "}
+              {totalEntries} entries
             </span>
 
             <div className="dash-pagination">
               <button
-                disabled={currentPage === 1}
-                onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
+                disabled={!pagination.hasPrevPage || loading}
+                onClick={() => setCurrentPage((prev) => prev - 1)}
               >
                 Previous
               </button>
 
               <span className="pagination-page">
-                Page {currentPage} of {totalPages}
+                Page {pagination.currentPage} of {pagination.totalPages || 1}
               </span>
 
               <button
-                disabled={currentPage >= totalPages}
-                onClick={() =>
-                  setCurrentPage((p) => Math.min(p + 1, totalPages))
-                }
+                disabled={!pagination.hasNextPage || loading}
+                onClick={() => setCurrentPage((prev) => prev + 1)}
               >
                 Next
               </button>

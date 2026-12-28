@@ -1394,3 +1394,135 @@
   line-height: 1.7;
   color: #555;
 }
+
+/* ===== Blog Pagination ===== */
+
+.blogDetailPage__pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin: 50px auto 40px;
+  padding: 10px 15px;
+  flex-wrap: wrap;
+}
+
+.blogDetailPage__pageNumbers {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.blogDetailPage__pageBtn,
+.blogDetailPage__pageNumber {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border: 1px solid #e5e5e5;
+  background: #ffffff;
+  color: #333333;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+/* Previous and Next Buttons */
+
+.blogDetailPage__pageBtn {
+  padding: 11px 18px;
+  min-height: 42px;
+  border-radius: 6px;
+  gap: 6px;
+}
+
+/* Page Numbers */
+
+.blogDetailPage__pageNumber {
+  width: 42px;
+  height: 42px;
+  border-radius: 6px;
+}
+
+/* Active Page */
+
+.blogDetailPage__pageNumber.active {
+  background: #c49a50;
+  color: #ffffff;
+  border-color: #c49a50;
+  box-shadow: 0 4px 12px rgba(196, 154, 80, 0.25);
+}
+
+/* Hover Effects */
+
+.blogDetailPage__pageBtn:hover:not(:disabled),
+.blogDetailPage__pageNumber:hover:not(.active) {
+  background: #c49a50;
+  color: #ffffff;
+  border-color: #c49a50;
+  transform: translateY(-2px);
+}
+
+/* Disabled Buttons */
+
+.blogDetailPage__pageBtn:disabled {
+  background: #f5f5f5;
+  color: #aaaaaa;
+  border-color: #eeeeee;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+/* Loading and Empty State */
+
+.blogDetailPage__loading,
+.blogDetailPage__noBlogs {
+  width: 100%;
+  text-align: center;
+  padding: 60px 15px;
+  font-size: 17px;
+  color: #666666;
+}
+
+/* Responsive Design */
+
+@media (max-width: 576px) {
+  .blogDetailPage__pagination {
+    gap: 7px;
+    margin: 35px auto 25px;
+    padding: 10px 5px;
+  }
+
+  .blogDetailPage__pageNumbers {
+    gap: 5px;
+  }
+
+  .blogDetailPage__pageBtn {
+    padding: 9px 10px;
+    min-height: 36px;
+    font-size: 12px;
+  }
+
+  .blogDetailPage__pageNumber {
+    width: 34px;
+    height: 36px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 360px) {
+  .blogDetailPage__pagination {
+    gap: 5px;
+  }
+
+  .blogDetailPage__pageBtn {
+    padding: 8px;
+    font-size: 11px;
+  }
+
+  .blogDetailPage__pageNumber {
+    width: 30px;
+    height: 32px;
+  }
+}

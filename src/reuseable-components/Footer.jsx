@@ -46,6 +46,7 @@ const Footer = () => {
 
           <Link to="/blogs">Blogs</Link>
           <Link to="/hotel-blogs">Hotel</Link>
+          <Link to="/luggage">Luggage</Link>
         </div>
         <div className="luxFooter__column">
           <span>COMPANY</span>

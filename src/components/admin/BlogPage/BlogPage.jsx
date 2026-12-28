@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Link, useLocation, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { serializeBlogSchema } from "../../../Utils/seo/schema";
 import "./Blogpage.css";
@@ -13,6 +13,7 @@ const BlogPage = () => {
 
   const [blog, setBlog] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [faqs, setFaqs] = useState([]);
   const [openFaq, setOpenFaq] = useState(null);
   const [error, setError] = useState("");
   const [latestBlogs, setLatestBlogs] = useState([]);
@@ -25,24 +26,7 @@ const BlogPage = () => {
       try {
         setLoading(true);
         setError("");
-
-        const result = await fetchPublicBlogs(controller.signal);
-
-        if (!result.success) {
-          throw new Error("Failed to fetch blogs");
-        }
-
-        const blogs = Array.isArray(result.data) ? result.data : [];
-
-        const selectedBlog = blogs.find((item) => item.slug === slug);
-
-        if (!selectedBlog) {
-          setBlog(null);
-          setError("Blog not found");
-          return;
-        }
-
-        const blogId = selectedBlog._id;
+        setBlog(null);
 
         const blogResponse = await fetch(
           `${API_BASE_URL}/blog/slug/${encodeURIComponent(slug)}?type=blog`,
@@ -52,24 +36,18 @@ const BlogPage = () => {
         );
 
         if (!blogResponse.ok) {
-          throw new Error("Failed to fetch blog");
+          throw new Error(`Failed to fetch blog: ${blogResponse.status}`);
         }
 
         const blogResult = await blogResponse.json();
 
-        if (blogResult.success) {
-          setBlog(blogResult.data);
-        } else {
-          setBlog(null);
-          setError("Blog not found");
+        if (!blogResult.success || !blogResult.data) {
+          throw new Error("Blog not found");
         }
 
-        const latest = blogs
-          .filter((item) => item.slug !== slug && item.type === "blog")
-          .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
-          .slice(0, 5);
+        if (controller.signal.aborted) return;
 
-        setLatestBlogs(latest);
+        setBlog(blogResult.data);
       } catch (error) {
         if (controller.signal.aborted) return;
 
@@ -82,10 +60,78 @@ const BlogPage = () => {
       }
     };
 
+    const fetchLatestBlogs = async () => {
+      try {
+        const result = await fetchPublicBlogs(controller.signal, 1, "blog");
+
+        if (controller.signal.aborted) return;
+
+        const blogs = Array.isArray(result?.data)
+          ? result.data
+          : Array.isArray(result)
+            ? result
+            : [];
+
+        const latest = blogs
+          .filter((item) => item.slug !== slug && item.type === "blog")
+          .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+          .slice(0, 5);
+
+        setLatestBlogs(latest);
+      } catch (error) {
+        if (controller.signal.aborted) return;
+
+        console.error("Error fetching latest blogs:", error);
+        setLatestBlogs([]);
+      }
+    };
+
+    setLatestBlogs([]);
+
     fetchBlog();
+    fetchLatestBlogs();
 
     return () => controller.abort();
   }, [slug, API_BASE_URL]);
+
+  useEffect(() => {
+    if (!blog?._id) return;
+
+    const controller = new AbortController();
+
+    const fetchFaqs = async () => {
+      try {
+        const response = await fetch(`${API_BASE_URL}/blog/faq/${blog._id}`, {
+          signal: controller.signal,
+        });
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch FAQs");
+        }
+
+        const result = await response.json();
+
+        if (result.success && Array.isArray(result.data)) {
+          const activeFaqs = result.data
+            .filter((faq) => faq.status === "active")
+            .sort((a, b) => a.sortOrder - b.sortOrder);
+
+          setFaqs(activeFaqs);
+        } else {
+          setFaqs([]);
+        }
+      } catch (error) {
+        if (controller.signal.aborted) return;
+
+        console.error("Error fetching FAQs:", error);
+        setFaqs([]);
+      }
+    };
+
+    fetchFaqs();
+
+    return () => controller.abort();
+  }, [blog?._id, API_BASE_URL]);
 
   const formatDate = (dateString) => {
     if (!dateString) return "";
@@ -196,7 +242,7 @@ const BlogPage = () => {
                 to={
                   location.pathname.startsWith("/hotel-blogs")
                     ? "/hotel-blogs"
-                    : "/blogs"
+                    : `/blogs${location.search}`
                 }
                 className="tripo404Explore"
               >
@@ -254,6 +300,7 @@ const BlogPage = () => {
             {blogSchema}
           </script>
         )}
+        <link rel="canonical" href={blogUrl} />
       </Helmet>
 
       <div className="blog-header">
@@ -326,48 +373,45 @@ const BlogPage = () => {
                 />
               </article>
 
-              {blog.faqs?.length > 0 && (
+              {faqs.length > 0 && (
                 <section className="tripoFullBlogFaqSection">
                   <p className="tripoFullBlogFaqHeading">
                     Frequently Asked Questions
                   </p>
 
                   <div className="tripoFullBlogFaqList">
-                    {[...blog.faqs]
-                      .filter((faq) => faq.status === "active")
-                      .sort((a, b) => a.sortOrder - b.sortOrder)
-                      .map((faq, index) => (
-                        <div
-                          key={faq._id || index}
-                          className="tripoFullBlogFaqItem"
+                    {faqs.map((faq, index) => (
+                      <div
+                        key={faq._id || index}
+                        className="tripoFullBlogFaqItem"
+                      >
+                        <button
+                          type="button"
+                          className="tripoFullBlogFaqQuestion"
+                          onClick={() =>
+                            setOpenFaq(openFaq === index ? null : index)
+                          }
                         >
-                          <button
-                            type="button"
-                            className="tripoFullBlogFaqQuestion"
-                            onClick={() =>
-                              setOpenFaq(openFaq === index ? null : index)
-                            }
+                          <span>{faq.question}</span>
+
+                          <span
+                            className={`tripoFullBlogFaqIcon ${
+                              openFaq === index
+                                ? "tripoFullBlogFaqIconOpen"
+                                : ""
+                            }`}
                           >
-                            <span>{faq.question}</span>
+                            +
+                          </span>
+                        </button>
 
-                            <span
-                              className={`tripoFullBlogFaqIcon ${
-                                openFaq === index
-                                  ? "tripoFullBlogFaqIconOpen"
-                                  : ""
-                              }`}
-                            >
-                              +
-                            </span>
-                          </button>
-
-                          {openFaq === index && (
-                            <div className="tripoFullBlogFaqAnswer">
-                              {faq.answer}
-                            </div>
-                          )}
-                        </div>
-                      ))}
+                        {openFaq === index && (
+                          <div className="tripoFullBlogFaqAnswer">
+                            {faq.answer}
+                          </div>
+                        )}
+                      </div>
+                    ))}
                   </div>
                 </section>
               )}

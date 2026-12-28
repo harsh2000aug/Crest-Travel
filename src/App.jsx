@@ -168,6 +168,9 @@ import HotelBlogs from "./components/admin/HotelBlogs/HotelBlogs";
 import HotelBookingDetails from "./components/main-form/HotelForm/HotelBookingsDetails/HotelBookingsDetails";
 import HotelBlogDetails from "./components/admin/HotelBlogs/HotelBlogDetails";
 import ContactUs from "./components/RestPages/ContactUs";
+import LuggageBlogs from "./components/admin/LuggageBlogs/LuggageBlogs";
+import LuggageBlogsDetails from "./components/admin/LuggageBlogs/LuggageBlogsDetails";
+import FixedCallButton from "./reuseable-components/FixedCallButton/FixedCallButton";
 
 // Keep the current page until the destination stylesheet is ready.
 function FullStylesGate({ children }) {
@@ -229,7 +232,7 @@ function App() {
         draggable
         theme="light"
       />
-
+      <FixedCallButton />
       <Suspense fallback={null}>
         <FullStylesGate>
           <Routes>
@@ -269,6 +272,8 @@ function App() {
             <Route path="/blogs/:slug" element={<BlogPage />} />
             <Route path="/hotel-blogs" element={<HotelBlogs />} />
             <Route path="/hotel-blogs/:slug" element={<HotelBlogDetails />} />
+            <Route path="/luggage" element={<LuggageBlogs />} />
+            <Route path="/luggage/:slug" element={<LuggageBlogsDetails />} />
             <Route path="/signature-membership" element={<Signature />} />
             <Route path="/elite-membership" element={<Elite />} />
             <Route path="/prestige-membership" element={<Prestige />} />
