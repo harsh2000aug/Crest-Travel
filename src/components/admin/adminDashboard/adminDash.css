@@ -32,7 +32,6 @@
   box-sizing: border-box;
 }
 
-
 /* =========================================================
    LOGO
 ========================================================= */
@@ -49,7 +48,6 @@
   height: 100px;
   object-fit: contain;
 }
-
 
 /* =========================================================
    LOGOUT BUTTON
@@ -81,7 +79,6 @@
   flex-shrink: 0;
 }
 
-
 /* =========================================================
    DASHBOARD
 ========================================================= */
@@ -91,13 +88,11 @@
   background: #f5f7fb;
 }
 
-
 /* =========================================================
    RESPONSIVE HEADER
 ========================================================= */
 
 @media (max-width: 768px) {
-
   .admin-header {
     height: 64px;
     padding: 0 20px;
@@ -106,22 +101,19 @@
   .admin-header__logo img {
     width: 125px;
     height: 60px;
-}
+  }
 
   .admin-header__logout {
     padding: 8px 12px;
     font-size: 13px;
   }
-
 }
 
-
 @media (max-width: 480px) {
-
   .admin-header {
     height: 60px;
     padding: 44px 15px;
-}
+  }
 
   .admin-header__logo img {
     width: 105px;
@@ -135,10 +127,7 @@
     width: 16px;
     height: 16px;
   }
-
- 
 }
-
 
 /* Header */
 .dash-header-card {
@@ -256,7 +245,7 @@
   padding: 0.9rem 1rem;
   vertical-align: middle;
 }
-.clickable-row{
+.clickable-row {
   border-bottom: 1px solid var(--border-color);
 }
 .dash-table tbody tr:hover {
@@ -399,7 +388,9 @@
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .dash-footer {
@@ -456,10 +447,87 @@
   cursor: pointer;
 }
 @media (max-width: 768px) {
-  .dash-header-card{
+  .dash-header-card {
     display: block;
   }
-  .dash-header-card .dash-title, .dash-subtitle{
+  .dash-header-card .dash-title,
+  .dash-subtitle {
     margin-bottom: 10px;
+  }
+}
+
+/* ==============================
+   UPDATED PAGINATION
+============================== */
+
+.dash-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dash-pagination button {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  background-color: #ffffff;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.dash-pagination button:hover:not(:disabled) {
+  background-color: #eff6ff;
+  border-color: #2563eb;
+  color: #2563eb;
+}
+
+.dash-pagination button.active-page,
+.dash-pagination button.active-page:hover {
+  background-color: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+}
+
+.dash-pagination button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background-color: #f8fafc;
+}
+
+.pagination-dots {
+  padding: 0 4px;
+  color: #64748b;
+  font-size: 14px;
+}
+
+@media screen and (max-width: 600px) {
+  .dash-footer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+  }
+
+  .dash-pagination {
+    gap: 4px;
+  }
+
+  .dash-pagination button {
+    min-width: 30px;
+    height: 32px;
+    padding: 0 8px;
+    font-size: 12px;
+  }
+
+  .footer-info {
+    font-size: 12px;
+    text-align: center;
   }
 }
