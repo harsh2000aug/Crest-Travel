@@ -1898,3 +1898,74 @@
     padding-bottom: 35px !important;
   }
 }
+
+.cm-fixed-btn {
+  position: fixed;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 99999;
+}
+
+.cm-fixed-btn a {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  background: #dca648;
+  color: #0d2745;
+  border-radius: 8px 0 0 8px;
+  overflow: hidden;
+  width: 50px;
+  height: 50px;
+  transition: width 0.4s ease;
+}
+
+.cm-call-icon {
+  min-width: 50px;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  animation: cm-call-shake 0.5s infinite;
+  transform-origin: center;
+}
+
+.cm-phone-number {
+  white-space: nowrap;
+  opacity: 0;
+  padding-right: 18px;
+  transform: translateX(20px);
+  transition:
+    opacity 0.3s ease,
+    transform 0.4s ease;
+  font-weight: 600;
+}
+
+.cm-fixed-btn a:hover {
+  width: 210px;
+}
+
+.cm-fixed-btn a:hover .cm-phone-number {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+@keyframes cm-call-shake {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  20%,
+  60% {
+    transform: rotate(0deg);
+  }
+  40%,
+  80% {
+    transform: rotate(15deg);
+  }
+}
+
+.cm-fixed-btn a:hover .cm-call-icon {
+  animation: none;
+}

@@ -46,20 +46,32 @@ import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
 
 const Home = lazy(() => import("./components/HomePage/Home"));
-const FlightResultPage = lazy(() => import("./components/FlightResultPage/FlightResultPage"));
+const FlightResultPage = lazy(
+  () => import("./components/FlightResultPage/FlightResultPage"),
+);
 const BeforeHome = lazy(() => import("./components/BeforeHomePage/BeforeHome"));
 const Join = lazy(() => import("./components/Join-Now/Join"));
-const IncludingPage = lazy(() => import("./components/RestPages/IncludingPage"));
+const IncludingPage = lazy(
+  () => import("./components/RestPages/IncludingPage"),
+);
 const AboutUs = lazy(() => import("./components/RestPages/AboutUs"));
 const Terms = lazy(() => import("./components/RestPages/Terms"));
 const Privacy = lazy(() => import("./components/RestPages/Privacy"));
 const Benefits = lazy(() => import("./components/RestPages/Benefits"));
-const ProfileDetails = lazy(() => import("./components/RestPages/ProfileDetails"));
-const CustomerServices = lazy(() => import("./components/RestPages/CustomerServices"));
+const ProfileDetails = lazy(
+  () => import("./components/RestPages/ProfileDetails"),
+);
+const CustomerServices = lazy(
+  () => import("./components/RestPages/CustomerServices"),
+);
 const TravelTales = lazy(() => import("./components/RestPages/TravelTales"));
 const Checkout = lazy(() => import("./components/PaymentPage/Checkout"));
-const HotelResults = lazy(() => import("./components/main-form/HotelForm/HotelResults"));
-const HotelDetailPage = lazy(() => import("./components/main-form/HotelForm/HotelDetailPage"));
+const HotelResults = lazy(
+  () => import("./components/main-form/HotelForm/HotelResults"),
+);
+const HotelDetailPage = lazy(
+  () => import("./components/main-form/HotelForm/HotelDetailPage"),
+);
 const RefundPolicy = lazy(() => import("./components/RestPages/RefundPolicy"));
 const Hotel = lazy(() => import("./components/main-form/HotelForm/Hotel"));
 const MyBookings = lazy(() => import("./components/RestPages/MyBookings"));
@@ -68,33 +80,86 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import { newMemberDetails } from "./store/Services/AllApi";
 import { useAtomValue } from "jotai";
 import { tokenAtom } from "./atoms/userAtom";
-const FlightBookingPage = lazy(() => import("./components/FlightResultPage/FlightBookingPage"));
-const CarResults = lazy(() => import("./components/main-form/CarRental/CarResults"));
+const FlightBookingPage = lazy(
+  () => import("./components/FlightResultPage/FlightBookingPage"),
+);
+const CarResults = lazy(
+  () => import("./components/main-form/CarRental/CarResults"),
+);
 const CarBook = lazy(() => import("./components/main-form/CarRental/CarBook"));
-const ActivityArea = lazy(() => import("./components/main-form/Activity/ActivityArea"));
-const ActivityDetails = lazy(() => import("./components/main-form/Activity/ActivityDetails"));
-const VacationList = lazy(() => import("./components/main-form/Vacations/VacationList"));
-const ActivityBook = lazy(() => import("./components/main-form/Activity/ActivityBook"));
-const VacationDetail = lazy(() => import("./components/main-form/Vacations/VacationDetail"));
-const VacationBilling = lazy(() => import("./components/main-form/Vacations/VacationBilling"));
-const AdminDash = lazy(() => import("./components/admin/adminDashboard/adminDash"));
+const ActivityArea = lazy(
+  () => import("./components/main-form/Activity/ActivityArea"),
+);
+const ActivityDetails = lazy(
+  () => import("./components/main-form/Activity/ActivityDetails"),
+);
+const VacationList = lazy(
+  () => import("./components/main-form/Vacations/VacationList"),
+);
+const ActivityBook = lazy(
+  () => import("./components/main-form/Activity/ActivityBook"),
+);
+const VacationDetail = lazy(
+  () => import("./components/main-form/Vacations/VacationDetail"),
+);
+const VacationBilling = lazy(
+  () => import("./components/main-form/Vacations/VacationBilling"),
+);
+const AdminDash = lazy(
+  () => import("./components/admin/adminDashboard/adminDash"),
+);
 const AddPost = lazy(() => import("./components/admin/addPost/addPost"));
 const Login = lazy(() => import("./components/admin/loginPage/login"));
-const BlogDetail = lazy(() => import("./components/admin/blogDetail/blogDetail"));
-const BlogdetailPage = lazy(() => import("./components/admin/BlogPage/BlogdetailPage"));
+const BlogDetail = lazy(
+  () => import("./components/admin/blogDetail/blogDetail"),
+);
+const BlogdetailPage = lazy(
+  () => import("./components/admin/BlogPage/BlogdetailPage"),
+);
 import BlogProtectedRoutes from "./BlogProtectedRoutes";
 const BlogPage = lazy(() => import("./components/admin/BlogPage/BlogPage"));
-const PaymentStatus = lazy(() => import("./components/PaymentStatus/PaymentStatus"));
-const HotelPaymentStatus = lazy(() => import("./components/main-form/HotelForm/HotelPaymentStatus/HotelPaymentStatus"));
-const HotelBookingsDetails = lazy(() => import("./components/main-form/HotelForm/HotelBookingsDetails/HotelBookingsDetails"));
-const FlightPaymentStatus = lazy(() => import("./components/FlightResultPage/FlightPaymentStatus/FlightPaymentStatus"));
-const CarPayment = lazy(() => import("./components/main-form/CarRental/CarPayment/CarPayment"));
-const CarBookingDetails = lazy(() => import("./components/main-form/CarRental/CarBookingDetails/CarBookingDetails"));
-const ActivityPayment = lazy(() => import("./components/main-form/Activity/ActivityPayment/ActivityPayment"));
-const FlightBookingDetails = lazy(() => import("./components/FlightResultPage/FlightBookingDetails/FlightBookingDetails"));
-const VacationPaymentStatus = lazy(() => import("./components/main-form/Vacations/VacationPaymentStatus/VacationPaymentStatus"));
-const ActivityBookingDetails = lazy(() => import("./components/main-form/Activity/ActivityBookingDetails/ActivityBookingDetails"));
-const VacationBookingDetails = lazy(() => import("./components/main-form/Vacations/VacationBookingDetails/VacationBookingDetails"));
+const PaymentStatus = lazy(
+  () => import("./components/PaymentStatus/PaymentStatus"),
+);
+const HotelPaymentStatus = lazy(
+  () =>
+    import("./components/main-form/HotelForm/HotelPaymentStatus/HotelPaymentStatus"),
+);
+const HotelBookingsDetails = lazy(
+  () =>
+    import("./components/main-form/HotelForm/HotelBookingsDetails/HotelBookingsDetails"),
+);
+const FlightPaymentStatus = lazy(
+  () =>
+    import("./components/FlightResultPage/FlightPaymentStatus/FlightPaymentStatus"),
+);
+const CarPayment = lazy(
+  () => import("./components/main-form/CarRental/CarPayment/CarPayment"),
+);
+const CarBookingDetails = lazy(
+  () =>
+    import("./components/main-form/CarRental/CarBookingDetails/CarBookingDetails"),
+);
+const ActivityPayment = lazy(
+  () =>
+    import("./components/main-form/Activity/ActivityPayment/ActivityPayment"),
+);
+const FlightBookingDetails = lazy(
+  () =>
+    import("./components/FlightResultPage/FlightBookingDetails/FlightBookingDetails"),
+);
+const VacationPaymentStatus = lazy(
+  () =>
+    import("./components/main-form/Vacations/VacationPaymentStatus/VacationPaymentStatus"),
+);
+const ActivityBookingDetails = lazy(
+  () =>
+    import("./components/main-form/Activity/ActivityBookingDetails/ActivityBookingDetails"),
+);
+const VacationBookingDetails = lazy(
+  () =>
+    import("./components/main-form/Vacations/VacationBookingDetails/VacationBookingDetails"),
+);
 import Canonical from "./reuseable-components/Canonical";
 import Signature from "./components/Join-Now/AllMembershipPlans/Signature";
 import Prestige from "./components/Join-Now/AllMembershipPlans/Prestige";
@@ -102,8 +167,7 @@ import Elite from "./components/Join-Now/AllMembershipPlans/Elite";
 import HotelBlogs from "./components/admin/HotelBlogs/HotelBlogs";
 import HotelBookingDetails from "./components/main-form/HotelForm/HotelBookingsDetails/HotelBookingsDetails";
 import HotelBlogDetails from "./components/admin/HotelBlogs/HotelBlogDetails";
-
-
+import ContactUs from "./components/RestPages/ContactUs";
 
 // Keep the current page until the destination stylesheet is ready.
 function FullStylesGate({ children }) {
@@ -173,7 +237,10 @@ function App() {
             <Route path="/payment/status" element={<PaymentStatus />} />
             <Route path="/hotel-payment" element={<HotelPaymentStatus />} />
             <Route path="/flight-payment" element={<FlightPaymentStatus />} />
-            <Route path="/vacation-payment" element={<VacationPaymentStatus />} />
+            <Route
+              path="/vacation-payment"
+              element={<VacationPaymentStatus />}
+            />
 
             <Route path="/car-payment" element={<CarPayment />} />
             <Route path="/payment-redirect" element={<ActivityPayment />} />
@@ -182,7 +249,6 @@ function App() {
               <Route path="/admin-dashboard" element={<AdminDash />} />
               <Route path="/admin-addpost" element={<AddPost />} />
               <Route path="/admin-blog-detail/:id" element={<BlogDetail />} />
-
             </Route>
             <Route
               path="/"
@@ -206,6 +272,7 @@ function App() {
             <Route path="/signature-membership" element={<Signature />} />
             <Route path="/elite-membership" element={<Elite />} />
             <Route path="/prestige-membership" element={<Prestige />} />
+            <Route path="/contact-us" element={<ContactUs />} />
 
             <Route element={<ProtectedRoutes />}>
               <Route path="/home" element={<Home />} />
@@ -218,7 +285,10 @@ function App() {
               <Route path="/hotel" element={<Hotel />} />
               <Route path="/flight-result" element={<FlightResultPage />} />
               <Route path="/flight-booking" element={<FlightBookingPage />} />
-              <Route path="/flight-bookingdet" element={<FlightBookingDetails />} />
+              <Route
+                path="/flight-bookingdet"
+                element={<FlightBookingDetails />}
+              />
 
               <Route path="/car-result" element={<CarResults />} />
               <Route path="/car-book" element={<CarBook />} />
@@ -235,7 +305,10 @@ function App() {
                 path="/hotel-booking-details"
                 element={<HotelBookingsDetails />}
               />
-              <Route path="/car-booking-details" element={<CarBookingDetails />} />
+              <Route
+                path="/car-booking-details"
+                element={<CarBookingDetails />}
+              />
               <Route
                 path="/vacation-booking-details"
                 element={<VacationBookingDetails />}

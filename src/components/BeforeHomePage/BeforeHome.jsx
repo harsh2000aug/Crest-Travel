@@ -87,10 +87,13 @@ import { Pagination, Autoplay, Navigation } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/pagination";
 import "swiper/css/navigation";
-import "./BeforeHome.css";
+import { LuPhoneCall } from "react-icons/lu";
+
 import { useNavigate } from "react-router-dom";
 import Header from "../../reuseable-components/Header";
 import Footer from "../../reuseable-components/Footer";
+import "./BeforeHome.css";
+
 import {
   FaArrowRight,
   FaGem,
@@ -1378,6 +1381,15 @@ const BeforeHome = ({ personDetails }) => {
           </Swiper>
         </div>
       </section>
+
+      <div className="cm-fixed-btn">
+        <a href="tel:+18556691035">
+          <span className="cm-call-icon">
+            <LuPhoneCall />
+          </span>
+          <span className="cm-phone-number">+1 (855) 669-1035</span>
+        </a>
+      </div>
 
       <Footer />
     </>

@@ -629,4 +629,11 @@ export const allApi = {
       uri: "/support/info",
     },
   },
+  contactForm: {
+    v1: {
+      ...defaults.methods.POST,
+      ...defaults.versions.v1,
+      uri: "/contact/submit",
+    },
+  },
 };

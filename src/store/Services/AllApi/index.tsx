@@ -433,3 +433,8 @@ export const phoneNumberAndMail = () =>
   callApi({
     uriEndPoint: allApi.phoneNumberAndMail.v1,
   });
+export const contactForm = ({ body }: any) =>
+  callApi({
+    uriEndPoint: allApi.contactForm.v1,
+    body,
+  });

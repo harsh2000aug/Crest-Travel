@@ -1,5 +1,6 @@
 import React, { lazy, startTransition, Suspense, useState } from "react";
-import "./mainform.css";
+import android from "../../assets/images/android.png";
+import ios from "../../assets/images/ios.png";
 import {
   LuHotel,
   LuPlane,
@@ -10,15 +11,15 @@ import {
   LuCompass,
   LuTicket,
 } from "react-icons/lu";
-import { FaCar } from "react-icons/fa";
+import { FaCar, FaAppStoreIos, FaGooglePlay } from "react-icons/fa";
 import { MdKayaking } from "react-icons/md";
-
 import FlightForm from "./forms/FlightForm";
 const HotelForm = lazy(() => import("./HotelForm/HotelForm"));
 import HeaderInner from "../../reuseable-components/HeaderInner";
 const CarForm = lazy(() => import("./CarRental/CarForm"));
 const ActivityForm = lazy(() => import("./Activity/ActivityForm"));
 const VacationForm = lazy(() => import("./Vacations/VacationForm"));
+import "./mainform.css";
 const MainForm = () => {
   const categories = [
     {
@@ -84,9 +85,56 @@ const MainForm = () => {
 
       default:
         return (
-          <div className="coming-soon">
-            <h3>Coming Soon</h3>
-            <p>This service will be available soon.</p>
+          <div className="app-download-section">
+            <div className="app-download-content">
+              <h2>Access This Service Through Our Mobile App!</h2>
+
+              <p>
+                To enjoy this service download the Crest Travel Club mobile app.
+                Scan the QR code or click on the button below to download the
+                app and get started!
+              </p>
+
+              <div className="app-download-buttons">
+                <a
+                  href="https://play.google.com/store/apps/details?id=com.ctc.travelclub&pcampaignid=web_share"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="app-store-btn"
+                >
+                  <FaGooglePlay />
+                  <div>
+                    <small>GET IT ON</small>
+                    <strong>Google Play</strong>
+                  </div>
+                </a>
+
+                <a
+                  href="https://apps.apple.com/us/app/crest-travel-club/id6837283820"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="app-store-btn"
+                >
+                  <FaAppStoreIos />
+                  <div>
+                    <small>Download on the</small>
+                    <strong>App Store</strong>
+                  </div>
+                </a>
+              </div>
+            </div>
+
+            <div className="app-download-image">
+              <div className="app-qr-box">
+                <p className="app-qr-title">Scan to Download Android App</p>
+                <img src={android} alt="Scan QR code to download Android app" />
+              </div>
+
+              <div className="app-qr-box">
+                <p className="app-qr-title">Scan to Download iOS App</p>
+                <img src={ios} alt="Scan QR code to download iOS app" />
+              </div>
+            </div>
           </div>
         );
     }

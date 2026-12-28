@@ -665,7 +665,6 @@ header {
   color: #d4a64a;
   font-size: 14px;
   letter-spacing: 2px;
-  margin-bottom: 25px;
   display: inline-block;
   font-weight: 600;
 }
@@ -674,9 +673,9 @@ header {
   display: block;
   text-decoration: none;
   color: rgba(255, 255, 255, 0.75);
-  margin-bottom: 18px;
   transition: 0.3s;
-  margin-top: 20px;
+  margin: 15px 0;
+  font-size: 16px;
 }
 
 .luxFooter__column a:hover {

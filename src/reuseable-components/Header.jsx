@@ -862,6 +862,12 @@ const Header = ({ personDetails }) => {
                       About Us
                     </Link>
                   </li>
+
+                  <li>
+                    <Link to="/contact-us" onClick={() => setMenuOpen(false)}>
+                      Contact Us
+                    </Link>
+                  </li>
                 </ul>
               </div>
             </div>
