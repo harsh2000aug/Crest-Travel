@@ -7,7 +7,6 @@
   min-height: 100vh;
   background: #f5f7fa;
   color: #14253d;
-  font-family: Arial, Helvetica, sans-serif;
 }
 
 /* =========================================
@@ -1149,6 +1148,11 @@
   border-bottom: 1px solid #e5e7eb;
 }
 
+.tripoLatestBlogCard:last-child {
+  border-bottom: none;
+  padding-bottom: 0px;
+}
+
 .tripoLatestBlogImageWrapper {
   width: 100px;
   height: 75px;
@@ -1382,6 +1386,9 @@
   font-size: 24px;
   line-height: 24px;
   transition: transform 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .tripoFullBlogFaqIconOpen {

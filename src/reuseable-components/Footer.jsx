@@ -72,7 +72,6 @@ const Footer = () => {
             Refund and Cancellation Policies
           </Link>
         </div>
-
         <div className="luxFooter__column">
           <span>CONTACT</span>
 
@@ -111,6 +110,16 @@ const Footer = () => {
             {mailAndPhone?.address?.line1} <br /> {mailAndPhone?.address?.city}{" "}
             {mailAndPhone?.address?.postalCode}
           </a>
+          <iframe
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3666.337646489801!2d-71.32152166890582!3d42.272112616202286!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x89e387e0f3937e7f%3A0xf92ce7d9c120310b!2sCrest%20Travel%20Club!5e0!3m2!1sen!2sus!4v1798527802800!5m2!1sen!2sus"
+            width="100%"
+            height="150"
+            style={{ border: 0 }}
+            allowFullScreen
+            loading="lazy"
+            referrerPolicy="strict-origin-when-cross-origin"
+            title="Crest Travel Club Location"
+          />
         </div>
       </div>
       <div className="luxFooter_copyright">

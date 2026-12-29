@@ -299,7 +299,7 @@ const BeforeHome = ({ personDetails }) => {
               onClick={() => navigate("/join-now")}
               className="crest-member-btn"
             >
-              Become a Member
+              Become a member
             </button>
           </div>
         </div>
