@@ -13,8 +13,11 @@ const BlogdetailPage = () => {
   const [loaded, setLoaded] = useState(false);
   const [posts, setPosts] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
-
-  // Pagination states
+  const [searchQuery, setSearchQuery] = useState("");
+  const [isSearching, setIsSearching] = useState(false);
+  const [searchError, setSearchError] = useState("");
+  const [searchPosts, setSearchPosts] = useState([]);
+  const [completedQuery, setCompletedQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(() => {
     return Number(sessionStorage.getItem("blogCurrentPage")) || 1;
   });
@@ -32,12 +35,19 @@ const BlogdetailPage = () => {
       setIsLoading(true);
 
       try {
-        // Pass current page to API
         const data = await fetchPublicBlogs(
           controller.signal,
           currentPage,
           "blog",
         );
+
+        if (controller.signal.aborted) return;
+
+        console.log("Blog API Response:", data);
+
+        if (data?.success === false) {
+          throw new Error("Invalid blog response");
+        }
 
         const postsList = Array.isArray(data?.data)
           ? data.data
@@ -45,32 +55,26 @@ const BlogdetailPage = () => {
             ? data
             : [];
 
-        if (data?.success === false) {
-          throw new Error("Invalid blog response");
-        }
-
         const blogPosts = postsList.filter((item) => item.type === "blog");
+
+        console.log("Blog Posts:", blogPosts);
 
         setPosts(blogPosts);
 
-        // Set pagination response
-        if (data?.pagination) {
-          setPagination(data.pagination);
-        } else {
-          setPagination({
+        setPagination(
+          data?.pagination || {
             currentPage: 1,
             totalPages: 1,
             hasNextPage: false,
             hasPreviousPage: false,
-          });
-        }
+          },
+        );
 
         setLoaded(true);
       } catch (err) {
         if (controller.signal.aborted) return;
 
         console.error("Fetch Error:", err);
-        setPosts([]);
       } finally {
         if (!controller.signal.aborted) {
           setIsLoading(false);
@@ -122,6 +126,99 @@ const BlogdetailPage = () => {
   };
 
   useEffect(() => {
+    const query = searchQuery.trim();
+
+    if (!query) {
+      setSearchPosts([]);
+      setSearchError("");
+      setIsSearching(false);
+      setCompletedQuery("");
+      return;
+    }
+
+    const controller = new AbortController();
+
+    setIsSearching(true);
+    setSearchError("");
+    setSearchPosts([]);
+
+    const timer = setTimeout(async () => {
+      try {
+        // Direct search API call
+        const response = await fetch(
+          `https://backend.tripoairllc.com/blog/search?q=${encodeURIComponent(query)}`,
+          {
+            method: "GET",
+            signal: controller.signal,
+            headers: {
+              Accept: "application/json",
+            },
+          },
+        );
+
+        if (!response.ok) {
+          throw new Error(`Search API failed: ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        if (controller.signal.aborted) return;
+
+        console.log("Search API Response:", data);
+
+        if (data?.success === false) {
+          throw new Error("Invalid search response");
+        }
+
+        const postsList = Array.isArray(data?.data)
+          ? data.data
+          : Array.isArray(data?.blogs)
+            ? data.blogs
+            : Array.isArray(data?.results)
+              ? data.results
+              : Array.isArray(data)
+                ? data
+                : null;
+
+        if (!postsList) {
+          throw new Error("Unexpected search response structure");
+        }
+
+        const blogPosts = postsList.filter(
+          (item) => !item?.type || item.type === "blog",
+        );
+
+        setSearchPosts(blogPosts);
+      } catch (err) {
+        if (controller.signal.aborted) return;
+
+        console.error("Search API Error:", err);
+
+        setSearchPosts([]);
+        setSearchError("Unable to search blogs. Please try again.");
+      } finally {
+        if (!controller.signal.aborted) {
+          setCompletedQuery(query);
+          setIsSearching(false);
+        }
+      }
+    }, 500);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [searchQuery]);
+
+  const isSearchActive = searchQuery.trim().length > 0;
+
+  const filteredPosts = isSearchActive ? searchPosts : posts;
+
+  const showLoading = isSearchActive
+    ? isSearching || completedQuery !== searchQuery.trim()
+    : isLoading;
+
+  useEffect(() => {
     window.scrollTo({
       top: 0,
       left: 0,
@@ -157,14 +254,65 @@ const BlogdetailPage = () => {
       </section>
 
       {/* Blog Cards */}
-      <section className="blogDetailPage__section" aria-busy={isLoading}>
+      <section className="blogDetailPage__section" aria-busy={showLoading}>
         <section className="blogDetailPage__related">
-          {isLoading ? (
-            <div className="blogDetailPage__loading">Loading blogs...</div>
-          ) : posts.length > 0 ? (
+          <div className="blogDetailPage__searchWrapper">
+            <div className="blogDetailPage__sectionHeading">
+              <span className="blogDetailPage__sectionTag">
+                Explore & Discover
+              </span>
+
+              <h2>Latest Travel Blogs</h2>
+            </div>
+            <div className="blogDetailPage__searchBox">
+              <svg
+                className="blogDetailPage__searchIcon"
+                xmlns="http://www.w3.org/2000/svg"
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.35-4.35" />
+              </svg>
+
+              <input
+                type="text"
+                placeholder="Search blogs, destinations, travel tips..."
+                aria-label="Search blogs"
+                className="blogDetailPage__searchInput"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+
+              {searchQuery && (
+                <button
+                  type="button"
+                  className="blogDetailPage__clearSearch"
+                  aria-label="Clear search"
+                  onClick={() => setSearchQuery("")}
+                >
+                  ×
+                </button>
+              )}
+            </div>
+          </div>
+          {showLoading ? (
+            <div className="blogDetailPage__loading">
+              {isSearchActive ? "Searching blogs..." : "Loading blogs..."}
+            </div>
+          ) : isSearchActive && searchError ? (
+            <div className="blogDetailPage__noBlogs">{searchError}</div>
+          ) : filteredPosts.length > 0 ? (
             <>
               <div className="blogDetailPage__cards">
-                {posts.map((item, index) => (
+                {filteredPosts.map((item, index) => (
                   <Link
                     className="blogDetailPage__relatedCard"
                     key={item?._id}
@@ -197,7 +345,7 @@ const BlogdetailPage = () => {
               </div>
 
               {/* Pagination */}
-              {pagination.totalPages > 1 && (
+              {!isSearchActive && pagination.totalPages > 1 && (
                 <div className="blogDetailPage__pagination">
                   <button
                     type="button"
@@ -238,7 +386,28 @@ const BlogdetailPage = () => {
               )}
             </>
           ) : (
-            <div className="blogDetailPage__noBlogs">No blogs found.</div>
+            <div className="blogDetailPage__noBlogs">
+              {searchQuery.trim() ? (
+                <>
+                  <h3>No blogs found</h3>
+
+                  <p>
+                    No results found for "{searchQuery}". Try searching with a
+                    different keyword.
+                  </p>
+
+                  <button
+                    type="button"
+                    className="blogDetailPage__resetSearch"
+                    onClick={() => setSearchQuery("")}
+                  >
+                    Clear Search
+                  </button>
+                </>
+              ) : (
+                "No blogs found."
+              )}
+            </div>
           )}
         </section>
       </section>
