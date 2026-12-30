@@ -12,11 +12,6 @@
   --pt-sand: #f4f3ef;
   --pt-ivory: #faf9f5;
   --pt-stone: #e4e3df;
-  --pt-serif: "Playfair Display", Georgia, serif;
-  --pt-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-
-  font-family: var(--pt-sans);
-  color: var(--pt-ink);
 }
 
 .pt-page *,
@@ -45,7 +40,9 @@
 
 /* .pt-bg-sand { background: var(--pt-sand); } */
 /* .pt-bg-ivory { background: var(--pt-ivory); } */
-.pt-bg-stone { background: var(--pt-stone); }
+.pt-bg-stone {
+  background: var(--pt-stone);
+}
 
 /* ---------- shared heading block ---------- */
 
@@ -1397,7 +1394,11 @@
   border-radius: 8px;
   color: #fff;
   background:
-    radial-gradient(circle at 92% 55%, rgba(110, 90, 60, 0.35), transparent 40%),
+    radial-gradient(
+      circle at 92% 55%,
+      rgba(110, 90, 60, 0.35),
+      transparent 40%
+    ),
     linear-gradient(135deg, #050505 0%, #0d0c0a 60%, #1b1712 100%);
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
 }
@@ -1829,8 +1830,6 @@
 .pt-perk-dark:hover {
   background: #000;
 }
-
-
 
 .pt-perk-featured .pt-icon-box {
   background: #6f5a3c;
@@ -2953,8 +2952,16 @@
   padding: 88px 40px 72px;
   border-radius: 16px;
   background:
-    radial-gradient(circle at 0% 20%, rgba(255, 255, 255, 0.06), transparent 30%),
-    radial-gradient(circle at 100% 100%, rgba(255, 255, 255, 0.1), transparent 30%),
+    radial-gradient(
+      circle at 0% 20%,
+      rgba(255, 255, 255, 0.06),
+      transparent 30%
+    ),
+    radial-gradient(
+      circle at 100% 100%,
+      rgba(255, 255, 255, 0.1),
+      transparent 30%
+    ),
     linear-gradient(180deg, #0e1b38 0%, #101a30 100%);
   box-shadow: 0 30px 60px rgba(16, 26, 48, 0.25);
 }

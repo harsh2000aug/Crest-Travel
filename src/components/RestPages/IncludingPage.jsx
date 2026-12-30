@@ -36,13 +36,17 @@ const IncludingPage = () => {
       left: 0,
       behavior: "smooth",
     });
-
   }, []);
   return (
     <>
       <Helmet>
         <title>{"What's Included | Crest Travel Club Membership Perks"}</title>
-        <meta name="description" content={"See everything included with Crest Travel Club membership — hotel & flight discounts, airport lounge access, flight insurance, BagAssure & more."} />
+        <meta
+          name="description"
+          content={
+            "See everything included with Crest Travel Club membership — hotel & flight discounts, airport lounge access, flight insurance, BagAssure & more."
+          }
+        />
       </Helmet>
       <div className="tm-membership-page">
         <Header />
@@ -474,11 +478,11 @@ const IncludingPage = () => {
                   <span className="crestTestimonials__quote">“</span>
                   <h4>The lounge access alone has made a difference</h4>
                   <p>
-                    I travel a few times a year and the unlimited airport lounge
-                    access has been one of my favorite parts of Signature. Being
-                    able to sit somewhere comfortable, have a quiet place to
-                    work, and avoid the chaos of the terminal makes travel days
-                    much easier.
+                    I travel a few times a year, and the travel benefits offered
+                    by Signature have been some of my favorite features. Being
+                    able to enjoy a more comfortable, convenient, and
+                    stress-free airport experience makes travel days much
+                    easier.
                   </p>
                   <small>Lilani Lomax</small>
                 </article>
